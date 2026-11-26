@@ -2,6 +2,18 @@
 
 All notable changes to Draftly. Newest first.
 
+## 1.4.0 - 2026-11-26
+
+### Changed
+- **Draftly is now DraftHawk**, to match the Bytehawk Studio "Hawk" family of apps. The program, window titles, installer, Start Menu shortcut and downloads all use the new name.
+- Nothing is lost when you update:
+  - Your settings, open tabs and recovery files move over by themselves.
+  - Updating with the setup replaces the old Draftly program and shortcuts.
+  - An unzipped copy keeps its file name, so your shortcuts and the Bytehawk Studio Launcher still find it.
+  - If you made the app the default for .rtf, .txt or .md files, that still works.
+- Draftly 1.3 can update itself to DraftHawk: releases also include copies of the downloads under the old name.
+- A self-test for moving over from the old name, and an installer test that updates a real Draftly 1.3.0 install.
+
 ## 1.3.0 - 2026-11-12
 
 ### Added

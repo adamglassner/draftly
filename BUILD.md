@@ -1,6 +1,6 @@
-# Building Draftly 1.0.0
+# Building DraftHawk 1.0.0
 
-Draftly is a C# / WPF app on .NET 8. The build produces one self-contained `Draftly.exe`, so people who install it do **not** need .NET, Python or Node. The build is followed by a normal Windows setup program made with Inno Setup.
+DraftHawk is a C# / WPF app on .NET 8. The build produces one self-contained `DraftHawk.exe`, so people who install it do **not** need .NET, Python or Node. The build is followed by a normal Windows setup program made with Inno Setup.
 
 ## What you need (one-time, on the Windows PC that builds it)
 
@@ -15,7 +15,7 @@ Close and reopen PowerShell afterwards so the new commands are found. Check with
 
 ## Build everything (exe + installer)
 
-From the `Draftly` folder (the one with `build.ps1` in it):
+From the `DraftHawk` folder (the one with `build.ps1` in it):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
@@ -25,35 +25,35 @@ When it finishes, the `dist` folder has:
 
 | File | What it is |
 |---|---|
-| `dist\Draftly.exe` | The app. It runs on its own, with no install needed. |
-| `dist\Draftly-1.0.0-win-x64.zip` | The portable download (just the exe, zipped) |
-| `dist\Draftly-1.0.0-Setup.exe` | The installer to give to people |
+| `dist\DraftHawk.exe` | The app. It runs on its own, with no install needed. |
+| `dist\DraftHawk-1.0.0-win-x64.zip` | The portable download (just the exe, zipped) |
+| `dist\DraftHawk-1.0.0-Setup.exe` | The installer to give to people |
 
 ## Or build the two steps by hand
 
 **1. The exe**
 
 ```powershell
-dotnet publish src\Draftly\Draftly.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\publish
+dotnet publish src\DraftHawk\DraftHawk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\publish
 ```
 
 **2. The installer** (needs step 1 first)
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\Draftly.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\DraftHawk.iss
 ```
 
 If you installed Inno Setup for your user only, the compiler is at `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe` instead.
 
 ## Testing
 
-`Draftly.exe --self-test result.txt screenshots` runs Draftly's built-in test. It creates and formats a document, inserts a picture, saves it as RTF, reopens it and checks every piece of formatting survived. It also checks Light, Dark and Follow System for readable contrast and that the choice persists, plus Find/Replace, Undo/Redo, keyboard shortcuts, the clipboard, the save prompt, plain text and Word import, Print Preview, view options and every dialog, and (since 1.2.0) tabs, session restore, opening files from a second launch, headings, Markdown shortcuts and files, links, table editing, line numbers, line endings and registering the file types. It writes PASS/FAIL lines to `result.txt` and screenshots to `screenshots`. It uses a temporary settings folder, so your own settings aren't touched.
+`DraftHawk.exe --self-test result.txt screenshots` runs DraftHawk's built-in test. It creates and formats a document, inserts a picture, saves it as RTF, reopens it and checks every piece of formatting survived. It also checks Light, Dark and Follow System for readable contrast and that the choice persists, plus Find/Replace, Undo/Redo, keyboard shortcuts, the clipboard, the save prompt, plain text and Word import, Print Preview, view options and every dialog, and (since 1.2.0) tabs, session restore, opening files from a second launch, headings, Markdown shortcuts and files, links, table editing, line numbers, line endings and registering the file types. It writes PASS/FAIL lines to `result.txt` and screenshots to `screenshots`. It uses a temporary settings folder, so your own settings aren't touched.
 
 GitHub runs this on every push, along with an installer test: install to Program Files, check the Start Menu shortcut, uninstall entry, file types and icon, start the app, then uninstall and check nothing is left behind.
 
 ## Releasing a new version
 
-1. Change `<Version>` (and `<InformationalVersion>`, `<AssemblyVersion>`, `<FileVersion>`) in `src\Draftly\Draftly.csproj`, and `MyAppVersion` in `installer\Draftly.iss`, e.g. to `1.0.1`.
+1. Change `<Version>` (and `<InformationalVersion>`, `<AssemblyVersion>`, `<FileVersion>`) in `src\DraftHawk\DraftHawk.csproj`, and `MyAppVersion` in `installer\DraftHawk.iss`, e.g. to `1.0.1`.
 2. Add a `## 1.0.1 - <date>` section at the top of `CHANGELOG.md`. The release notes and Settings › About › What's new come from it, and the release stops if it's missing.
 3. Push to `main`.
 
@@ -61,24 +61,24 @@ GitHub then builds and tests it. If every test passes and there's no `v1.0.1` re
 
 ## What the installer does
 
-- Installs to `C:\Program Files\Draftly`
+- Installs to `C:\Program Files\DraftHawk`
 - Adds a Start Menu shortcut, plus a Desktop shortcut if you tick the box
-- Adds an uninstaller under **Settings › Apps › Installed apps** (named "Draftly 1.0.0")
-- Has two optional checkboxes (off by default) for `.rtf` and `.txt` files. If you tick them, Draftly is added to those files' **Open with** list, and Setup then opens Windows' Default apps page for Draftly. Windows 10 and 11 don't let any installer silently change your default apps, so you confirm the change there with one click.
-- Uninstalling removes the program and its registry entries. It doesn't touch your documents or your settings in `%APPDATA%\Draftly`.
+- Adds an uninstaller under **Settings › Apps › Installed apps** (named "DraftHawk 1.0.0")
+- Has two optional checkboxes (off by default) for `.rtf` and `.txt` files. If you tick them, DraftHawk is added to those files' **Open with** list, and Setup then opens Windows' Default apps page for DraftHawk. Windows 10 and 11 don't let any installer silently change your default apps, so you confirm the change there with one click.
+- Uninstalling removes the program and its registry entries. It doesn't touch your documents or your settings in `%APPDATA%\DraftHawk`.
 
 ## Icon files
 
-`assets\draftly.ico` contains 16, 32, 48 and 256 px sizes. `assets\draftly-icon-source.png` is the 1024 px source. The icon is built into Draftly.exe, so the exe, the Start Menu shortcut and the installer all show the same icon.
+`assets\draftly.ico` contains 16, 32, 48 and 256 px sizes. `assets\draftly-icon-source.png` is the 1024 px source. The icon is built into DraftHawk.exe, so the exe, the Start Menu shortcut and the installer all show the same icon.
 
 ## Building in the cloud instead
 
 `.github/workflows/build.yml` builds and tests everything on GitHub's Windows servers on every push. Download the results from the run's **Artifacts**, or from **Releases** for tagged versions.
 
-## Where Draftly keeps things
+## Where DraftHawk keeps things
 
 | What | Where |
 |---|---|
-| Settings | `%APPDATA%\Draftly\settings.json` |
-| Auto-recovery copies | `%LOCALAPPDATA%\Draftly\Recovery` |
-| Error log (only if something crashes) | `%APPDATA%\Draftly\error.log` |
+| Settings | `%APPDATA%\DraftHawk\settings.json` |
+| Auto-recovery copies | `%LOCALAPPDATA%\DraftHawk\Recovery` |
+| Error log (only if something crashes) | `%APPDATA%\DraftHawk\error.log` |

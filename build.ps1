@@ -1,7 +1,7 @@
-# Builds Draftly:
-#   1. the self-contained single-file exe   -> dist\Draftly.exe
-#   2. the portable zip                     -> dist\Draftly-<version>-win-x64.zip
-#   3. the Inno Setup installer             -> dist\Draftly-<version>-Setup.exe
+# Builds DraftHawk:
+#   1. the self-contained single-file exe   -> dist\DraftHawk.exe
+#   2. the portable zip                     -> dist\DraftHawk-<version>-win-x64.zip
+#   3. the Inno Setup installer             -> dist\DraftHawk-<version>-Setup.exe
 # Requirements: .NET 8 SDK (winget install Microsoft.DotNet.SDK.8)
 #               Inno Setup 6 (winget install JRSoftware.InnoSetup)
 #
@@ -15,7 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$project = Join-Path $root 'src\Draftly\Draftly.csproj'
+$project = Join-Path $root 'src\DraftHawk\DraftHawk.csproj'
 $dist = Join-Path $root 'dist'
 $publish = Join-Path $dist 'publish'
 
@@ -42,13 +42,13 @@ if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
     -p:Version=$Version -p:AssemblyVersion="$Version.0" -p:FileVersion="$Version.0" -p:InformationalVersion=$Version `
     -o $publish
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
-Copy-Item (Join-Path $publish 'Draftly.exe') (Join-Path $dist 'Draftly.exe') -Force
-Write-Host "Built $dist\Draftly.exe"
+Copy-Item (Join-Path $publish 'DraftHawk.exe') (Join-Path $dist 'DraftHawk.exe') -Force
+Write-Host "Built $dist\DraftHawk.exe"
 
 Write-Host '== Portable zip ==' -ForegroundColor Cyan
-$zip = Join-Path $dist "Draftly-$Version-win-x64.zip"
+$zip = Join-Path $dist "DraftHawk-$Version-win-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $publish 'Draftly.exe') -DestinationPath $zip
+Compress-Archive -Path (Join-Path $publish 'DraftHawk.exe') -DestinationPath $zip
 Write-Host "Built $zip"
 
 if ($SkipInstaller) { return }
@@ -61,6 +61,6 @@ $iscc = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) not found. Install it with: winget install JRSoftware.InnoSetup' }
 
-& $iscc "/DPublishDir=$publish" "/DMyAppVersion=$Version" (Join-Path $root 'installer\Draftly.iss')
+& $iscc "/DPublishDir=$publish" "/DMyAppVersion=$Version" (Join-Path $root 'installer\DraftHawk.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compile failed' }
-Write-Host "Built $dist\Draftly-$Version-Setup.exe" -ForegroundColor Green
+Write-Host "Built $dist\DraftHawk-$Version-Setup.exe" -ForegroundColor Green
