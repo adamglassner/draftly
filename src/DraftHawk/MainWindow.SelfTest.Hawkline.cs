@@ -82,6 +82,15 @@ public partial class MainWindow
             Width = 1280;
             await Settle(200);
 
+            // At the default window size the toolbar is one row.
+            Width = 1180;
+            await Settle(300);
+            var rows = _hawkTools.Children.OfType<FrameworkElement>().Select(c => Math.Round(c.TranslatePoint(new Point(0, 0), _hawkTools).Y / 10)).Distinct().Count();
+            Assert(rows == 1, $"the toolbar wraps to {rows} rows at 1180 px");
+            if (_shotDir != null) SnapshotWindow(this, "main-hawkline-1180");
+            Width = 1280;
+            await Settle(200);
+
             // Dark mode from the sidebar.
             var wasDark = ThemeManager.IsDark;
             var themeButton = FindVisuals<Button>(HawkSidebar).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == "Switch between light and dark");

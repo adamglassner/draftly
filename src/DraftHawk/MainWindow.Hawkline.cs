@@ -231,7 +231,7 @@ public partial class MainWindow
         var row = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
 
         // Paragraph style (Normal, Heading 1…)
-        _hawkStyles = new Button { Style = (Style)FindResource("HawkCardButton"), ToolTip = "Paragraph style: headings, title, quote and code", Margin = new Thickness(0, 1, 4, 1), MinWidth = 116, Padding = new Thickness(10, 5, 8, 5) };
+        _hawkStyles = new Button { Style = (Style)FindResource("HawkCardButton"), ToolTip = "Paragraph style: headings, title, quote and code", Margin = new Thickness(0, 1, 4, 1), MinWidth = 104, Padding = new Thickness(10, 5, 8, 5) };
         _hawkStyles.SetResourceReference(BackgroundProperty, "AccentSoft");
         _hawkStyles.SetResourceReference(ForegroundProperty, "Accent");
         _hawkStyles.BorderBrush = Brushes.Transparent;
@@ -242,7 +242,7 @@ public partial class MainWindow
 
         _hawkFont = new ComboBox
         {
-            Width = 150, IsEditable = true, IsTextSearchEnabled = true, MaxDropDownHeight = 420, ToolTip = "Font",
+            Width = 140, IsEditable = true, IsTextSearchEnabled = true, MaxDropDownHeight = 420, ToolTip = "Font",
             ItemsSource = FontFamilyBox.ItemsSource, ItemTemplate = FontFamilyBox.ItemTemplate, Margin = new Thickness(2, 1, 2, 1), VerticalAlignment = VerticalAlignment.Center,
         };
         AutomationName(_hawkFont, "Font");
@@ -296,16 +296,11 @@ public partial class MainWindow
         row.Children.Add(HawkToggle(LineIcon("GeoAlignLeft"), "Align left (Ctrl+L)", AlignLeftBtn, Align_Click, "Left"));
         row.Children.Add(HawkToggle(LineIcon("GeoAlignCenter"), "Center (Ctrl+E)", AlignCenterBtn, Align_Click, "Center"));
         row.Children.Add(HawkToggle(LineIcon("GeoAlignRight"), "Align right (Ctrl+R)", AlignRightBtn, Align_Click, "Right"));
-        var spacing = new Button { Style = (Style)FindResource("IconButton"), Content = LineIcon("GeoLineSpacing"), ToolTip = "Line and paragraph spacing" };
-        AutomationName(spacing, "Line spacing");
-        spacing.Click += LineSpacing_Click;
-        row.Children.Add(spacing);
         row.Children.Add(Divider());
 
         row.Children.Add(ToolButton("", "Insert or edit a link (Ctrl+K)", EditLink));
         row.Children.Add(ToolButton("", "Insert picture", () => InsertPicture_Click(this, NoArgs)));
-        row.Children.Add(ToolButton("", "Insert date and time", () => InsertDateTime_Click(this, NoArgs)));
-        row.Children.Add(ToolButton("", "Insert object: table, symbol, line, page break or a file", () => InsertObject_Click(this, NoArgs)));
+        // Line spacing, date and time, tables and the rest are under "…" (Format and Insert), keeping this to one row.
         return row;
     }
 
