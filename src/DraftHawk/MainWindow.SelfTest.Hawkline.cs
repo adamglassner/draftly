@@ -59,13 +59,33 @@ public partial class MainWindow
             Assert(bold.IsChecked == true, "Hawkline Bold doesn't show the bold selection");
             Assert(_hawkFont.Text.Length > 0 && _hawkSize.Text.Length > 0, "font boxes are empty");
 
-            // "…" holds every other command.
+            // "…" holds every other command (checked in dark mode, where an unstyled menu is hardest to read).
+            S.Theme = ThemeMode.Dark; SettingsService.Commit(); await Settle(150);
             var more = FindVisuals<Button>(_hawkHeader).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == "More commands");
             more.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             await Settle(150);
             var tops = _hawkMoreMenu.Items.OfType<MenuItem>().Select(m => m.Header as string).ToList();
             Assert(new[] { "File", "Edit", "View", "Insert", "Format", "Help" }.All(tops.Contains), $"… menu has {string.Join(", ", tops)}");
+            // Every item, including the ones inside File, Edit…, uses DraftHawk's own menu look (readable in dark mode).
+            var file = _hawkMoreMenu.Items.OfType<MenuItem>().First();
+            file.IsSubmenuOpen = true;
+            await Settle(150);
+            foreach (var mi in _hawkMoreMenu.Items.OfType<MenuItem>().Concat(file.Items.OfType<MenuItem>()))
+            {
+                mi.ApplyTemplate();
+                Assert(mi.Template?.FindName("bd", mi) != null, $"\"{mi.Header}\" in the … menu uses Windows' plain menu style");
+                Assert(mi.Foreground is SolidColorBrush fg && fg.Color == ((SolidColorBrush)FindResource(mi.IsEnabled ? "Text" : "TextDisabled")).Color,
+                    $"\"{mi.Header}\" in the … menu has the wrong text colour");
+            }
+            if (_shotDir != null)
+            {
+                Snapshot(_hawkMoreMenu, "menu-hawkline-more-dark");
+                if (file.Template.FindName("PART_Popup", file) is System.Windows.Controls.Primitives.Popup { Child: FrameworkElement sub })
+                    Snapshot(sub, "menu-hawkline-file-dark");
+            }
+            file.IsSubmenuOpen = false;
             _hawkMoreMenu.IsOpen = false;
+            S.Theme = ThemeMode.Light; SettingsService.Commit(); await Settle(150);
 
             // Fits a 1024-pixel-wide window: nothing on the toolbar is cut off.
             WindowState = WindowState.Normal;

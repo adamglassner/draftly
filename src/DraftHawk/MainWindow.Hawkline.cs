@@ -315,7 +315,9 @@ public partial class MainWindow
             foreach (var top in temp.Items.Cast<MenuItem>().ToList())
             {
                 temp.Items.Remove(top);
-                top.Style = null;   // the classic menu bar's style is for a bar, not a drop-down
+                // The menu bar's style is for a bar, not a drop-down: go back to DraftHawk's normal menu style
+                // (clearing it, not setting it to null, which would fall back to Windows' plain menus).
+                top.ClearValue(StyleProperty);
                 top.Header = ((string)top.Header).Replace("_", "");
                 _hawkMoreMenu.Items.Add(top);
             }
