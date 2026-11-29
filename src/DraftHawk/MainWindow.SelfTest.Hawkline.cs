@@ -82,14 +82,11 @@ public partial class MainWindow
             Width = 1280;
             await Settle(200);
 
-            // At the default window size the toolbar is one row.
-            Width = 1180;
-            await Settle(300);
-            var tallest = _hawkTools.Children.OfType<FrameworkElement>().Max(c => c.ActualHeight + c.Margin.Top + c.Margin.Bottom);
-            Assert(_hawkTools.ActualHeight < tallest * 1.5, $"the toolbar wraps at 1180 px (it's {_hawkTools.ActualHeight:0} px tall)");
-            if (_shotDir != null) SnapshotWindow(this, "main-hawkline-1180");
-            Width = 1280;
-            await Settle(200);
+            // At the default window size (1180 px) the toolbar is one row. The build machine's screen may be
+            // smaller than that, so work it out from the space the toolbar has now.
+            double needed = _hawkTools.Children.OfType<FrameworkElement>().Sum(c => c.DesiredSize.Width);
+            double availableAt1180 = _hawkTools.ActualWidth + (1180 - ActualWidth);
+            Assert(needed <= availableAt1180, $"the toolbar needs {needed:0} px but has {availableAt1180:0} px at 1180 px");
 
             // Dark mode from the sidebar.
             var wasDark = ThemeManager.IsDark;
