@@ -7,6 +7,7 @@ A modern rich text word processor for Windows 10 and 11, by **Bytehawk Studio**.
 Choose your interface in **Settings › Appearance › Interface** (or the View tab / View menu):
 - **Ribbon:** Home and View tabs, like WordPad in Windows 10 and 11.
 - **Classic:** a menu bar (File, Edit, View, Insert, Format, Help) with a standard toolbar and a formatting toolbar, like older WordPad and Word.
+- **Hawkline:** the Bytehawk Studio look, with a dark sidebar for your open documents, one formatting toolbar and a … button with every other command.
 
 | Light | Dark |
 |---|---|

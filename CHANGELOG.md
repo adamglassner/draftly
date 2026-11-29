@@ -2,6 +2,17 @@
 
 All notable changes to Draftly. Newest first.
 
+## 1.5.0 - 2026-11-29
+
+### Added
+- **Hawkline interface**, the Bytehawk Studio look shared by NoteHawk, GuardHawk and the other Hawk apps. It's a third choice next to Ribbon and Classic menus, with the same features in a different layout:
+  - **Sidebar:** a dark sidebar with New document, Open, Find, your open documents (an amber dot marks unsaved changes) and recent files, plus Light/Dark mode and Settings.
+  - **Header:** the document's name with its type and an "Unsaved changes" badge, plus Undo, Redo, Print and Save.
+  - **Toolbar:** one toolbar with the everyday formatting (style, font, size, bold, italic, underline, strikethrough, text colour, highlight, bullets, numbering, alignment, link and picture). The … button has every other command, as the File, Edit, View, Insert, Format and Help menus.
+  - **Colours:** Hawkline's own navy, lavender and purple colours, in light and dark.
+- **Switching interfaces:** Settings › Appearance › Interface, the ribbon's View tab (Hawkline button), or View › Interface in the Classic menus and the Hawkline … menu.
+- A self-test for the Hawkline interface.
+
 ## 1.4.0 - 2026-11-26
 
 ### Changed
