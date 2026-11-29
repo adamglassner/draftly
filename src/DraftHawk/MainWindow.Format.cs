@@ -663,6 +663,7 @@ public partial class MainWindow
             QuickUndo.IsEnabled = Editor.CanUndo;
             QuickRedo.IsEnabled = Editor.CanRedo;
             UpdateClassicUi();
+            UpdateHawkUi();
         }
         finally { _updatingUi = false; }
     }

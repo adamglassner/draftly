@@ -166,20 +166,20 @@ public sealed class SettingsWindow : Window
         var sp = new StackPanel();
 
         sp.Children.Add(H("Interface"));
-        var styles = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var (style, label, glyph) in new[] { (InterfaceStyle.Ribbon, "Ribbon", "\uE8A9"), (InterfaceStyle.Classic, "Classic menus and toolbars", "\uE700") })
+        var styles = new WrapPanel();
+        foreach (var (style, label, glyph) in new[] { (InterfaceStyle.Ribbon, "Ribbon", "\uE8A9"), (InterfaceStyle.Classic, "Classic menus", "\uE700"), (InterfaceStyle.Hawkline, "Hawkline", "\uE8A0") })
         {
             var t = new System.Windows.Controls.Primitives.ToggleButton
             {
                 Style = (Style)FindResource("RibbonSmallToggle"), Tag = glyph, Content = label,
-                IsChecked = S.Interface == style, Height = 44, Padding = new Thickness(14, 0, 16, 0), Margin = new Thickness(0, 0, 8, 0),
+                IsChecked = S.Interface == style, Height = 44, Padding = new Thickness(14, 0, 16, 0), Margin = new Thickness(0, 0, 8, 8),
             };
             t.SetResourceReference(BorderBrushProperty, "ControlBorder");
             t.Click += (_, _) => { S.Interface = style; Changed(); ShowPage("Appearance"); };
             styles.Children.Add(t);
         }
         sp.Children.Add(styles);
-        sp.Children.Add(Hint("Ribbon has Home and View tabs like WordPad in Windows 10 and 11. Classic has a menu bar (File, Edit, View, Insert, Format, Help) with a standard toolbar and a formatting toolbar, like older WordPad and Word. Both have every command."));
+        sp.Children.Add(Hint("Ribbon has Home and View tabs like WordPad in Windows 10 and 11. Classic has a menu bar (File, Edit, View, Insert, Format, Help) with a standard toolbar and a formatting toolbar, like older WordPad and Word. Hawkline is the Bytehawk Studio look: a sidebar with your open documents and one toolbar with the everyday formatting, with everything else under its … button. All three have every command."));
         if (S.Interface == InterfaceStyle.Ribbon)
             sp.Children.Add(Card(
                 Setting("Automatically hide toolbar", "Like Paint: only the Home and View tab names stay at the top. Click one to show the ribbon over the page; it hides again when you go back to your document. Ctrl+F1 or double-clicking a tab switches this too.",

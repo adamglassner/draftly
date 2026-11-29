@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private void FileButton_Click(object sender, RoutedEventArgs e)
     {
-        var menu = new ContextMenu { PlacementTarget = FileButton, Placement = PlacementMode.Bottom, VerticalOffset = 4 };
+        var menu = new ContextMenu { PlacementTarget = sender as UIElement ?? FileButton, Placement = PlacementMode.Bottom, VerticalOffset = 4 };
         MenuItem Item(string header, string glyph, string gesture, Action action, bool enabled = true)
         {
             var mi = new MenuItem { Header = header, InputGestureText = gesture, IsEnabled = enabled };

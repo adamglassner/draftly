@@ -1,0 +1,125 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using DraftHawk.Services;
+
+namespace DraftHawk;
+
+/// <summary>Self-test for the Hawkline interface.</summary>
+public partial class MainWindow
+{
+    private async Task HawklineWorks()
+    {
+        var oldTabs = S.UseTabs;
+        var state = WindowState;
+        try
+        {
+            ResetDocument();
+            S.UseTabs = true;
+            S.Interface = InterfaceStyle.Hawkline;
+            SettingsService.Commit();
+            await Settle(250);
+
+            // Only the Hawkline pieces are showing.
+            Assert(HawkSidebar.IsVisible && _hawkHeader.IsVisible, "the sidebar or header isn't showing");
+            Assert(!TabRow.IsVisible && !RibbonBorder.IsVisible, "the ribbon is still showing");
+            Assert(_classicChrome == null || !_classicChrome.IsVisible, "the classic menus are showing");
+            Assert(!DocTabsHost.IsVisible, "the tab strip shows as well as the sidebar list");
+            Assert(StatusBar.IsVisible || !S.ShowStatusBar, "the status bar disappeared");
+            var accent = (Color)FindResource("AccentColor");
+            Assert(accent == (ThemeManager.IsDark ? Color.FromRgb(0x9C, 0x85, 0xFF) : Color.FromRgb(0x5B, 0x3F, 0xD9)), $"accent is {accent}, not Hawkline purple");
+
+            // The sidebar lists the open documents, and clicking one switches to it.
+            TypeText("first document");
+            NewTab();
+            TypeText("second document");
+            await Settle();
+            var items = _hawkDocs.Children.OfType<Button>().ToList();
+            Assert(items.Count == _tabs.Count && items.Count >= 2, $"sidebar lists {items.Count} documents for {_tabs.Count} tabs");
+            Assert(_hawkDirtyPill.IsVisible, "no \"Unsaved changes\" badge");
+            Assert(_hawkTitle.Text == "Untitled", $"title says \"{_hawkTitle.Text}\"");
+            items[0].RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await Settle();
+            Assert(DocText() == "first document", "clicking the first document didn't switch to it");
+
+            // The toolbar formats text and follows the selection.
+            Editor.SelectAll();
+            var bold = _hawkToggles.First(t => t.Ribbon == BoldBtn).Hawk;
+            bold.IsChecked = true;
+            bold.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await Settle();
+            Assert(Editor.Selection.GetPropertyValue(TextElement.FontWeightProperty) is FontWeight w && w == FontWeights.Bold, "Hawkline Bold didn't make the text bold");
+            Editor.CaretPosition = Editor.Document.ContentStart;
+            Editor.SelectAll();
+            UpdateFormattingUi();
+            Assert(bold.IsChecked == true, "Hawkline Bold doesn't show the bold selection");
+            Assert(_hawkFont.Text.Length > 0 && _hawkSize.Text.Length > 0, "font boxes are empty");
+
+            // "…" holds every other command.
+            var more = FindVisuals<Button>(_hawkHeader).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == "More commands");
+            more.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await Settle(150);
+            var tops = _hawkMoreMenu.Items.OfType<MenuItem>().Select(m => m.Header as string).ToList();
+            Assert(new[] { "File", "Edit", "View", "Insert", "Format", "Help" }.All(tops.Contains), $"… menu has {string.Join(", ", tops)}");
+            _hawkMoreMenu.IsOpen = false;
+
+            // Fits a 1024-pixel-wide window: nothing on the toolbar is cut off.
+            WindowState = WindowState.Normal;
+            Width = 1024;
+            await Settle(300);
+            var card = (FrameworkElement)_hawkTools.Parent;
+            foreach (FrameworkElement child in _hawkTools.Children)
+            {
+                var right = child.TranslatePoint(new Point(child.ActualWidth, 0), card).X;
+                Assert(right <= card.ActualWidth + 0.5, $"a toolbar item is cut off at 1024 px ({right:0} > {card.ActualWidth:0})");
+            }
+            Assert(_hawkHeader.ActualWidth <= RootGrid.ActualWidth + 0.5, "the header is wider than the window");
+            if (_shotDir != null) SnapshotWindow(this, "main-hawkline-1024");
+            Width = 1280;
+            await Settle(200);
+
+            // Dark mode from the sidebar.
+            var wasDark = ThemeManager.IsDark;
+            var themeButton = FindVisuals<Button>(HawkSidebar).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == "Switch between light and dark");
+            themeButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await Settle(200);
+            Assert(ThemeManager.IsDark != wasDark, "the sidebar's light/dark button didn't switch");
+            S.Theme = ThemeMode.Light; SettingsService.Commit(); await Settle(150);
+
+            // And back to the ribbon from the … menu.
+            InvokeMore("View", "Interface", "Ribbon");
+            await Settle(200);
+            Assert(S.Interface == InterfaceStyle.Ribbon && TabRow.IsVisible && RibbonBorder.IsVisible && !HawkSidebar.IsVisible && !_hawkHeader.IsVisible, "… › View › Interface › Ribbon didn't switch back");
+            Assert((Color)FindResource("AccentColor") != Color.FromRgb(0x5B, 0x3F, 0xD9), "the Hawkline accent stayed after switching back");
+            UseHawkline_Click(this, new RoutedEventArgs());
+            await Settle(150);
+            Assert(S.Interface == InterfaceStyle.Hawkline && HawkSidebar.IsVisible, "View tab › Hawkline didn't switch");
+        }
+        finally
+        {
+            S.Interface = InterfaceStyle.Ribbon;
+            S.UseTabs = oldTabs;
+            SettingsService.Commit();
+            FreshTabs();
+            WindowState = state;
+            await Settle(150);
+        }
+    }
+
+    private void InvokeMore(params string[] path)
+    {
+        ItemsControl parent = _hawkMoreMenu;
+        MenuItem found = null;
+        foreach (var name in path)
+        {
+            found = parent.Items.OfType<MenuItem>().FirstOrDefault(m => (m.Header as string)?.Replace("_", "") == name);
+            Assert(found != null, $"… menu item {string.Join(" › ", path)} is missing (no \"{name}\")");
+            parent = found;
+        }
+        found.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+    }
+}

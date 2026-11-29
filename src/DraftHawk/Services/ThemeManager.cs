@@ -124,6 +124,46 @@ public static class ThemeManager
             B("DangerText", C("#FF99A4"));
         }
 
+        // Hawkline: the Bytehawk Studio look (dark sidebar, lavender workspace, purple accent), as in NoteHawk and GuardHawk.
+        bool hawk = s.Interface == InterfaceStyle.Hawkline;
+        IsHawkline = hawk;
+        if (!IsDark)
+        {
+            B("HawkSidebar", C("#1A1730")); B("HawkSidebarText", C("#FFFFFF")); B("HawkSidebarMuted", C("#BDB8D3"));
+            B("HawkSidebarHover", C("#24203D")); B("HawkSidebarSelected", C("#2D2849")); B("HawkSidebarCard", C("#24203D"));
+            B("HawkHighlight", C("#B7A6FF")); B("HawkAmber", C("#F2A93B")); B("HawkWarmBg", C("#FDF1DE")); B("HawkWarmText", C("#A15C07"));
+        }
+        else
+        {
+            B("HawkSidebar", C("#0B0A13")); B("HawkSidebarText", C("#FFFFFF")); B("HawkSidebarMuted", C("#ADA8C4"));
+            B("HawkSidebarHover", C("#17151F")); B("HawkSidebarSelected", C("#211E2E")); B("HawkSidebarCard", C("#16141F"));
+            B("HawkHighlight", C("#C4B6FF")); B("HawkAmber", C("#F5B95A")); B("HawkWarmBg", C("#3A2C14")); B("HawkWarmText", C("#F5B95A"));
+        }
+        if (hawk)
+        {
+            if (!IsDark)
+            {
+                foreach (var k in new[] { "WindowBg", "ChromeBg", "CanvasBg" }) B(k, C("#F4F3F8"));
+                B("StatusBg", C("#FFFFFF"));
+                B("RibbonBg", C("#FFFFFF")); B("RibbonBorder", C("#E3E0EC")); B("Divider", C("#E3E0EC"));
+                B("Text", C("#1A1730")); B("TextSecondary", C("#5E5A73"));
+                B("ControlBorder", C("#E3E0EC")); B("InputBorder", C("#D9D5E6")); B("CardBg", C("#FFFFFF"));
+                B("RulerBg", C("#F4F3F8")); B("RulerMargin", C("#E8E5F0"));
+                acc = C("#5B3FD9");
+            }
+            else
+            {
+                foreach (var k in new[] { "WindowBg", "ChromeBg", "CanvasBg" }) B(k, C("#110F1C"));
+                B("StatusBg", C("#1A1828"));
+                B("RibbonBg", C("#1A1828")); B("RibbonBorder", C("#2D2A40")); B("Divider", C("#2D2A40"));
+                B("Text", C("#E9E7F2")); B("TextSecondary", C("#A29DB8"));
+                B("ControlBorder", C("#2D2A40")); B("InputBg", C("#15131F")); B("InputBorder", C("#3A3652")); B("CardBg", C("#1A1828"));
+                B("ButtonBg", C("#232033")); B("ButtonHoverBg", C("#2B2840")); B("MenuBg", C("#1A1828")); B("MenuHover", C("#2A2742"));
+                B("RulerBg", C("#110F1C")); B("RulerMargin", C("#1A1828"));
+                acc = C("#9C85FF");
+            }
+        }
+
         // The document page: dark in dark mode (unless the user prefers a white page).
         bool darkPage = IsDark && s.DarkPageInDarkMode;
         B("PageBg", darkPage ? C("#1F1F1F") : C("#FFFFFF"));
@@ -133,7 +173,7 @@ public static class ThemeManager
 
         B("Accent", acc);
         B("AccentHover", Blend(acc, IsDark ? Colors.White : Colors.Black, 0.12));
-        B("AccentText", IsDark ? C("#111111") : Colors.White);
+        B("AccentText", IsDark ? (hawk ? C("#120F22") : C("#111111")) : Colors.White);
         B("AccentSoft", Color.FromArgb((byte)(IsDark ? 0x40 : 0x26), acc.R, acc.G, acc.B));
         B("AccentSoftHover", Color.FromArgb((byte)(IsDark ? 0x55 : 0x38), acc.R, acc.G, acc.B));
         B("Selection", Color.FromArgb(0x66, acc.R, acc.G, acc.B));
@@ -149,6 +189,7 @@ public static class ThemeManager
     }
 
     public static bool IsDarkPage { get; private set; }
+    public static bool IsHawkline { get; private set; }
 
     // ---------- native dark title bar ----------
     [DllImport("dwmapi.dll", PreserveSig = true)]

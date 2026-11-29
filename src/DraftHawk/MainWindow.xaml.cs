@@ -166,10 +166,14 @@ public partial class MainWindow : Window
         FontFamilyBox.Width = compact ? 104 : 170;
         FontSizeBox.Width = compact ? 64 : 68;
         if (_classicFont != null) _classicFont.Width = ActualWidth > 0 && ActualWidth < 1100 ? 120 : 170;
+        bool narrow = ActualWidth > 0 && ActualWidth < 1100;
+        HawkSidebar.Width = narrow ? 200 : 232;
+        if (_hawkFont != null) _hawkFont.Width = narrow ? 118 : 150;
     }
 
     private void OnThemeChanged()
     {
+        RefreshHawkline();
         _updatingUi = true;
         ThemeLightBtn.IsChecked = S.Theme == ThemeMode.Light;
         ThemeDarkBtn.IsChecked = S.Theme == ThemeMode.Dark;

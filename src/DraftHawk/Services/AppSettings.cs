@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace DraftHawk.Services;
 
 public enum ThemeMode { System, Light, Dark }
-public enum InterfaceStyle { Ribbon, Classic }
+public enum InterfaceStyle { Ribbon, Classic, Hawkline }
 public enum WrapMode { NoWrap, WrapToWindow, WrapToRuler }
 public enum MeasureUnit { Inches, Centimeters, Points, Picas }
 public enum TxtEncoding { Utf8, Utf8Bom, Ansi, Utf16 }

@@ -17,7 +17,7 @@ public partial class MainWindow
 {
     private bool _ribbonInPopup;
 
-    private bool RibbonAutoHide => S.AutoHideRibbon && !IsClassic;
+    private bool RibbonAutoHide => S.AutoHideRibbon && IsRibbon;
 
     /// <summary>Puts the ribbon in the window or in the drop-down, per the setting. Called from ApplySettings.</summary>
     private void ApplyRibbonDisplay()
@@ -38,7 +38,7 @@ public partial class MainWindow
             RibbonPopup.Child = null;
             Grid.SetRow(RibbonBorder, 1);
             RootGrid.Children.Insert(RootGrid.Children.IndexOf(RibbonPopup) + 1, RibbonBorder);
-            RibbonBorder.Visibility = IsClassic ? Visibility.Collapsed : Visibility.Visible;
+            RibbonBorder.Visibility = IsRibbon ? Visibility.Visible : Visibility.Collapsed;
         }
         _ribbonInPopup = hide;
         SizeRibbonPopup();

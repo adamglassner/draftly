@@ -123,6 +123,7 @@ public partial class MainWindow
         await Test("Toolbar fits a 1024-pixel-wide screen and large buttons line up", RibbonFits);
         await Test("What's new (changelog) is built in", () => Assert(Dialogs.SettingsWindow.WhatsNew("1.4.0") != null, "CHANGELOG.md section for 1.4.0 missing from the exe"));
         await Test("Classic interface: menus, toolbars and switching back", ClassicInterfaceWorks);
+        await Test("Hawkline interface: sidebar, toolbar and switching back", HawklineWorks);
         await Test("Screenshots", TakeScreenshots);
 
         // Missing-resource warnings logged by App count as failures.
@@ -1231,7 +1232,7 @@ public partial class MainWindow
         await Settle(200);
 
         // Back to the ribbon from the View menu
-        InvokeMenu("View", "Switch to the ribbon");
+        InvokeMenu("View", "Interface", "Ribbon");
         await Settle(200);
         Assert(S.Interface == InterfaceStyle.Ribbon && RibbonBorder.IsVisible && TabRow.IsVisible && !_classicChrome.IsVisible, "View › Switch to the ribbon didn't switch back");
         // ...and to Classic from the ribbon's View tab
@@ -1269,6 +1270,14 @@ public partial class MainWindow
             OpenFile(formatted);
             await Settle(500);
             SnapshotWindow(this, $"main-classic-{theme.ToString().ToLowerInvariant()}");
+        }
+        foreach (var theme in new[] { ThemeMode.Light, ThemeMode.Dark })
+        {
+            S.Theme = theme; S.Interface = InterfaceStyle.Hawkline; SettingsService.Commit();
+            SetDirty(false);
+            OpenFile(formatted);
+            await Settle(500);
+            SnapshotWindow(this, $"main-hawkline-{theme.ToString().ToLowerInvariant()}");
         }
         S.Interface = InterfaceStyle.Ribbon; SettingsService.Commit(); await Settle(200);
         S.ShowFormattingMarks = false; S.Theme = ThemeMode.Light; SettingsService.Commit(); await Settle();

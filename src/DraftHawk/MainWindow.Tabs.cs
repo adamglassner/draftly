@@ -209,6 +209,7 @@ public partial class MainWindow
         if (t.Header == null) return;
         t.HeaderText.Text = DocNameOf(t);
         t.HeaderDot.Visibility = t.Dirty ? Visibility.Visible : Visibility.Collapsed;
+        if (t == _tab || IsHawkline) RefreshHawkline();
         t.Header.ToolTip = (t.Path ?? t.ImportedFrom ?? DocNameOf(t)) + (t.Dirty ? "\nUnsaved changes" : "");
         System.Windows.Automation.AutomationProperties.SetName(t.Header, DocNameOf(t) + (t.Dirty ? ", unsaved changes" : ""));
         StyleTabHeader(t);
@@ -235,7 +236,8 @@ public partial class MainWindow
 
     private void UpdateTabStrip()
     {
-        DocTabsHost.Visibility = S.UseTabs || _tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        DocTabsHost.Visibility = (S.UseTabs || _tabs.Count > 1) && !IsHawkline ? Visibility.Visible : Visibility.Collapsed;   // Hawkline lists documents in its sidebar
+        RefreshHawkline();
         foreach (var t in _tabs) StyleTabHeader(t);
         _tab?.Header?.BringIntoView();
     }

@@ -29,6 +29,15 @@ public partial class MainWindow
     private readonly List<(MenuItem Item, Func<bool> IsEnabled)> _menuEnables = new();
 
     private bool IsClassic => S.Interface == InterfaceStyle.Classic;
+    private bool IsRibbon => S.Interface == InterfaceStyle.Ribbon;
+    private bool IsHawkline => S.Interface == InterfaceStyle.Hawkline;
+
+    private void UseHawkline_Click(object sender, RoutedEventArgs e)
+    {
+        S.Interface = InterfaceStyle.Hawkline;
+        SettingsService.Commit();
+        Editor.Focus();
+    }
 
     private void UseClassic_Click(object sender, RoutedEventArgs e)
     {
@@ -41,11 +50,16 @@ public partial class MainWindow
     private void ApplyInterfaceStyle()
     {
         if (IsClassic && _classicChrome == null) BuildClassicUi();
-        var ribbon = IsClassic ? Visibility.Collapsed : Visibility.Visible;
+        if (IsHawkline && _hawkHeader == null) BuildHawkline();
+        var ribbon = IsRibbon ? Visibility.Visible : Visibility.Collapsed;
         TabRow.Visibility = ribbon;
         RibbonBorder.Visibility = ribbon;
         if (_classicChrome != null) _classicChrome.Visibility = IsClassic ? Visibility.Visible : Visibility.Collapsed;
+        if (_hawkHeader != null) _hawkHeader.Visibility = IsHawkline ? Visibility.Visible : Visibility.Collapsed;
+        HawkSidebar.Visibility = IsHawkline ? Visibility.Visible : Visibility.Collapsed;
         if (IsClassic) UpdateClassicUi();
+        if (IsHawkline) { RefreshHawkline(); UpdateHawkUi(); }
+        if (_tabPanel != null) UpdateTabStrip();
     }
 
     /// <summary>Mirrors the ribbon's state (bold, alignment, font...) onto the classic toolbar.</summary>
@@ -418,7 +432,10 @@ public partial class MainWindow
             Checked("_Dark", () => S.Theme == ThemeMode.Dark, () => SetSetting(() => S.Theme = ThemeMode.Dark)),
             Checked("Follow _system", () => S.Theme == ThemeMode.System, () => SetSetting(() => S.Theme = ThemeMode.System))));
         view.Items.Add(new Separator());
-        view.Items.Add(Item("Switch to the _ribbon", () => SetSetting(() => S.Interface = InterfaceStyle.Ribbon)));
+        view.Items.Add(Sub("_Interface",
+            Checked("_Ribbon", () => IsRibbon, () => SetSetting(() => S.Interface = InterfaceStyle.Ribbon)),
+            Checked("_Classic menus and toolbars", () => IsClassic, () => SetSetting(() => S.Interface = InterfaceStyle.Classic)),
+            Checked("_Hawkline", () => IsHawkline, () => SetSetting(() => S.Interface = InterfaceStyle.Hawkline))));
         menu.Items.Add(view);
 
         // ---- Insert

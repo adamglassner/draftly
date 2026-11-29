@@ -169,6 +169,23 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
 
+      - name: Screenshots to the ci-screenshots branch (feature branches, for review)
+        if: always() && startsWith(github.ref, 'refs/heads/feature/')
+        shell: pwsh
+        run: |
+          if (-not (Test-Path screenshots)) { exit 0 }
+          $tmp = Join-Path $env:RUNNER_TEMP 'shots-repo'
+          git init -q $tmp
+          Copy-Item screenshots/*.png $tmp
+          Push-Location $tmp
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@users.noreply.github.com'
+          git checkout -q -b ci-screenshots
+          git add -A
+          git commit -q -m "Screenshots from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
+          Pop-Location
+
       - name: Release notes from CHANGELOG.md
         if: steps.ver.outputs.release == 'true'
         shell: pwsh
