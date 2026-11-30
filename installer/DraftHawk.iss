@@ -9,7 +9,7 @@
 
 #define MyAppName "DraftHawk"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5.0"
+  #define MyAppVersion "1.5.1"
 #endif
 #define MyAppPublisher "Bytehawk Studio"
 #define MyAppExeName "DraftHawk.exe"
@@ -158,4 +158,18 @@ begin
   for I := 1 to ParamCount do
     if CompareText(ParamStr(I), '/NOICONS') = 0 then
       Result := True;
+end;
+
+{ Updating from Draftly (the old name): [InstallDelete] removes the old Draftly.exe, but a virus scanner
+  can hold it for a moment right after it was installed or run. Keep trying for a few seconds. }
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  OldExe: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    OldExe := ExpandConstant('{app}\Draftly.exe');
+    if FileExists(OldExe) then
+      DelayDeleteFile(OldExe, 40);   { up to 40 tries, a quarter of a second apart }
+  end;
 end;

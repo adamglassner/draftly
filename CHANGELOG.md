@@ -2,6 +2,12 @@
 
 All notable changes to Draftly. Newest first.
 
+## 1.5.1 - 2026-11-29
+
+### Fixed
+- Hawkline: the … menu and its File, Edit, View, Insert, Format and Help submenus used Windows' plain light menus with the app's text colours, which made them hard to read, especially in dark mode. They now use DraftHawk's own menu style, the same as everywhere else.
+- Updating from Draftly 1.3 with the setup: if a virus scanner briefly held the old Draftly.exe, it could be left behind. The setup now keeps trying for a few seconds.
+
 ## 1.5.0 - 2026-11-29
 
 ### Added
