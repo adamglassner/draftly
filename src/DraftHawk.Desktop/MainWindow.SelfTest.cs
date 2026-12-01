@@ -381,6 +381,8 @@ public partial class MainWindow
             // Bullets in a tab opened before the switch follow the page too.
             S.DarkPageInDarkMode = true; SettingsService.Commit();
             await Settle();
+            ActivateTab(tab);
+            await Settle();
             box.SelectRange(0, 0);
             ToggleList("bullet");
             await Settle(200);
