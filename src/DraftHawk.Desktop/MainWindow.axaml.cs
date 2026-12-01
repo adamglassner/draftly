@@ -99,7 +99,7 @@ public partial class MainWindow : Window
             Zoom = S.Zoom,
             LineBreakOnShiftEnter = true,
         };
-        box.SetPageColors(Theme.IsDarkPage);
+        box.SetPageColors(Services.Theme.IsDarkPage);
         box.DocumentSelectionChanged += () => Dispatcher.UIThread.Post(UpdateFormattingUi);
         return box;
     }
@@ -319,7 +319,7 @@ public partial class MainWindow : Window
     {
         ApplyInterface();
         foreach (var t in _tabs)
-            if (t.Box.DarkPage != Theme.IsDarkPage) t.Box.SetPageColors(Theme.IsDarkPage);
+            if (t.Box.DarkPage != Services.Theme.IsDarkPage) t.Box.SetPageColors(Services.Theme.IsDarkPage);
         StatusBar.IsVisible = S.ShowStatusBar;
         SetZoom(S.Zoom);
         RefreshTabs();
