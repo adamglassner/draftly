@@ -224,7 +224,18 @@ public sealed class SettingsWindow : Window
             AutomationProperties.SetName(swatch, accentName);
             swatch.SetResourceReference(BorderBrushProperty, selected ? "Text" : "ControlBorder");
             if (selected)
-                swatch.Content = new TextBlock { Style = (Style)FindResource("Icon"), Text = "\uE73E", Foreground = ThemeManager.IsDark ? Brushes.Black : Brushes.White };
+                // The check sits on its own small badge so it reads on every swatch, including Default's two colors.
+                swatch.Content = new Border
+                {
+                    Width = 22, Height = 22, CornerRadius = new CornerRadius(11),
+                    Background = ThemeManager.IsDark ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1A, 0x17, 0x30)),
+                    Child = new TextBlock
+                    {
+                        Style = (Style)FindResource("Icon"), Text = "\uE73E", FontSize = 12,
+                        Foreground = ThemeManager.IsDark ? new SolidColorBrush(Color.FromRgb(0x1A, 0x17, 0x30)) : Brushes.White,
+                        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                    },
+                };
             var name = accentName;
             swatch.Click += (_, _) => { S.Accent = name; Changed(); ShowPage("Appearance"); };
             accents.Children.Add(swatch);
