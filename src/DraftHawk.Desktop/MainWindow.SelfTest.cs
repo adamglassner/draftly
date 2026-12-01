@@ -303,6 +303,10 @@ public partial class MainWindow
                     if (ui != InterfaceStyle.Ribbon)
                         Expect($"{name}: toolbar fits", ToolbarHost.DesiredSize.Width <= room,
                             $"{ToolbarHost.DesiredSize.Width:0} > {room:0}");
+                    var sizeShown = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBox>().FirstOrDefault()?.Text
+                                    ?? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrEmpty(t.Text))?.Text;
+                    Expect($"{name}: font size box shows a size", !string.IsNullOrEmpty(sizeShown),
+                        $"box text '{_sizeBoxes[0].Text}', run size {_tab.Box.GetRunFormat(Inline.FontSizeProperty)}, paragraph {_tab.Box.CurrentParagraphLook().Size}");
                     Shot(name);
                 }
 

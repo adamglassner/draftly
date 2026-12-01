@@ -93,7 +93,7 @@ public partial class RichTextBox
     /// <summary>Size (in pixels) and weight of the first run of the caret's paragraph.</summary>
     public (double Size, bool Bold) CurrentParagraphLook()
     {
-        var r = CaretParagraph?.Inlines.OfType<EditableRun>().FirstOrDefault(x => x.Text?.Length > 0)
+        var r = CaretParagraph?.Inlines.OfType<EditableRun>().FirstOrDefault(x => x.Text?.Length > 0 && double.IsFinite(x.FontSize) && x.FontSize > 0)
                 ?? CaretParagraph?.Inlines.OfType<EditableRun>().FirstOrDefault();
         return r == null ? (0, false) : (r.FontSize, r.FontWeight >= FontWeight.SemiBold);
     }

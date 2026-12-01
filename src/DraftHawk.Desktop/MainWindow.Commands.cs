@@ -300,7 +300,10 @@ public partial class MainWindow
             }
             string? font = (_tab.Box.GetRunFormat(Inline.FontFamilyProperty) as FontFamily)?.Name;
             foreach (var box in _fontBoxes) { box.SelectedItem = font != null && FontNames.Contains(font) ? font : null; box.PlaceholderText = font ?? ""; }
-            double sizePx = _tab.Box.GetRunFormat(Inline.FontSizeProperty) is double px ? px : _tab.Box.CurrentParagraphLook().Size;
+            // The caret's run, else its paragraph, else the document default (an empty run at the start can have no size).
+            static bool Ok(double v) => double.IsFinite(v) && v > 0;
+            double sizePx = _tab.Box.GetRunFormat(Inline.FontSizeProperty) is double px && Ok(px) ? px : _tab.Box.CurrentParagraphLook().Size;
+            if (!Ok(sizePx)) sizePx = SettingsService.Current.DefaultFontSize * 96 / 72;
             string size = sizePx > 0 ? FormatPoints(sizePx * 72 / 96) : "";
             foreach (var box in _sizeBoxes)
             {
