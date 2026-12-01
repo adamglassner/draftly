@@ -307,8 +307,9 @@ public partial class MainWindow
                     var sizeTb = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBox>().FirstOrDefault(t => t.IsEffectivelyVisible);
                     var sizeShown = sizeTb?.Text;
                     Expect($"{name}: font size box shows a size", !string.IsNullOrEmpty(sizeShown) && sizeTb!.Bounds.Height >= 20
-                        && sizeTb.Bounds.Height <= _sizeBoxes[0].Bounds.Height + 0.5,
-                        $"inner box {sizeTb?.Bounds.Height:0.#} tall in a {_sizeBoxes[0].Bounds.Height:0.#} box; " +
+                        && sizeTb.Bounds.Height <= _sizeBoxes[0].Bounds.Height + 0.5
+                        && sizeTb.Bounds.Width <= _sizeBoxes[0].Bounds.Width - 24,
+                        $"inner box {sizeTb?.Bounds.Width:0.#}×{sizeTb?.Bounds.Height:0.#} in a {_sizeBoxes[0].Bounds.Width:0.#}-wide, a {_sizeBoxes[0].Bounds.Height:0.#} box; " +
                         $"box text '{_sizeBoxes[0].Text}', run size {_tab.Box.GetRunFormat(Inline.FontSizeProperty)}, paragraph {_tab.Box.CurrentParagraphLook().Size}");
                     Shot(name);
                 }
