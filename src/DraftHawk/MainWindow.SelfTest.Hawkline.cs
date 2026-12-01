@@ -41,7 +41,15 @@ public partial class MainWindow
                 var want = ThemeManager.Accents.First(a => a.Name == name);
                 var got = (Color)FindResource("AccentColor");
                 Assert(got == (ThemeManager.IsDark ? want.Dark : want.Light), $"Hawkline ignored the {name} accent (it's {got})");
+                // The whole Hawkline theme follows: the sidebar and workspace take the accent's hue.
+                var sidebar = (Color)FindResource("HawkSidebarColor");
+                var workspace = (Color)FindResource("WindowBgColor");
+                Assert(sidebar != Color.FromRgb(0x1A, 0x17, 0x30) && sidebar != Color.FromRgb(0x0B, 0x0A, 0x13), $"the sidebar stayed purple-navy with {name}");
+                Assert(ThemeManager.TintToAccent(Color.FromRgb(0xF4, 0xF3, 0xF8), want.Light) == workspace || ThemeManager.IsDark, $"the workspace didn't take the {name} tint");
             }
+            S.Accent = "Purple"; SettingsService.Commit(); await Settle(100);
+            Assert((Color)FindResource("HawkSidebarColor") == (ThemeManager.IsDark ? Color.FromRgb(0x0B, 0x0A, 0x13) : Color.FromRgb(0x1A, 0x17, 0x30)),
+                "the Purple accent changed Hawkline's own sidebar");
             S.Accent = oldAccent; SettingsService.Commit(); await Settle(100);
 
             // The sidebar lists the open documents, and clicking one switches to it.

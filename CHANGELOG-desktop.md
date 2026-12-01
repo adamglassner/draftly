@@ -2,6 +2,11 @@
 
 Newest first. The Windows app's changes are in CHANGELOG.md; both share one version number.
 
+## 5.3.1 - 2026-12-01 — the whole Hawkline theme follows the accent
+
+### Changed
+- In Hawkline, the whole theme takes your accent color: sidebar, workspace, borders, cards and menus, in light and dark mode. Purple and Default look exactly as before.
+
 ## 5.3.0 - 2026-12-01 — accent colors
 
 ### Added

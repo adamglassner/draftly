@@ -2,6 +2,11 @@
 
 All notable changes to Draftly. Newest first.
 
+## 5.3.1 - 2026-12-01 — the whole Hawkline theme follows the accent
+
+### Changed
+- In Hawkline, the **whole theme** now takes your accent color, not just the buttons: the sidebar, the workspace background, borders, cards and menus are tinted with it, in light and dark mode. Teal gives a deep teal sidebar, Rose a deep rose one, Graphite a charcoal one. Purple and Default look exactly as before.
+
 ## 5.3.0 - 2026-12-01 — accent colors in Hawkline
 
 ### Fixed

@@ -73,38 +73,41 @@ public static class Theme
             B("MenuBg", C("#2C2C2C")); B("MenuHover", C("#3D3D3D")); B("DialogBg", C("#262626")); B("CardBg", C("#2E2E2E"));
         }
 
+        // The accent you choose applies in every interface; "Default" gives Hawkline its purple and the others Indigo.
+        var accent = ResolveAccent(s.Accent, s.Interface);
+        Color acc = IsDark ? accent.Dark : accent.Light;
+        // Hawkline's palette takes the accent's hue (see TintToAccent).
+        void H(string key, Color c) => B(key, TintToAccent(c, accent.Light));
+
         if (!IsDark)
         {
-            B("HawkSidebar", C("#1A1730")); B("HawkSidebarText", C("#FFFFFF")); B("HawkSidebarMuted", C("#BDB8D3"));
-            B("HawkSidebarHover", C("#24203D")); B("HawkSidebarSelected", C("#2D2849")); B("HawkSidebarCard", C("#24203D"));
+            H("HawkSidebar", C("#1A1730")); H("HawkSidebarText", C("#FFFFFF")); H("HawkSidebarMuted", C("#BDB8D3"));
+            H("HawkSidebarHover", C("#24203D")); H("HawkSidebarSelected", C("#2D2849")); H("HawkSidebarCard", C("#24203D"));
             B("HawkAmber", C("#F2A93B")); B("HawkWarmBg", C("#FDF1DE")); B("HawkWarmText", C("#A15C07"));
         }
         else
         {
-            B("HawkSidebar", C("#0B0A13")); B("HawkSidebarText", C("#FFFFFF")); B("HawkSidebarMuted", C("#ADA8C4"));
-            B("HawkSidebarHover", C("#17151F")); B("HawkSidebarSelected", C("#211E2E")); B("HawkSidebarCard", C("#16141F"));
+            H("HawkSidebar", C("#0B0A13")); H("HawkSidebarText", C("#FFFFFF")); H("HawkSidebarMuted", C("#ADA8C4"));
+            H("HawkSidebarHover", C("#17151F")); H("HawkSidebarSelected", C("#211E2E")); H("HawkSidebarCard", C("#16141F"));
             B("HawkAmber", C("#F5B95A")); B("HawkWarmBg", C("#3A2C14")); B("HawkWarmText", C("#F5B95A"));
         }
 
-        // The accent you choose applies in every interface; "Default" gives Hawkline its purple and the others Indigo.
-        var accent = ResolveAccent(s.Accent, s.Interface);
-        Color acc = IsDark ? accent.Dark : accent.Light;
         if (IsHawkline)
         {
             if (!IsDark)
             {
-                foreach (var k in new[] { "WindowBg", "ChromeBg", "CanvasBg" }) B(k, C("#F4F3F8"));
-                B("StatusBg", C("#FFFFFF")); B("RibbonBg", C("#FFFFFF")); B("RibbonBorder", C("#E3E0EC")); B("Divider", C("#E3E0EC"));
-                B("Text", C("#1A1730")); B("TextSecondary", C("#5E5A73")); B("ControlBorder", C("#E3E0EC"));
-                B("InputBorder", C("#D9D5E6")); B("CardBg", C("#FFFFFF"));
+                foreach (var k in new[] { "WindowBg", "ChromeBg", "CanvasBg" }) H(k, C("#F4F3F8"));
+                H("StatusBg", C("#FFFFFF")); H("RibbonBg", C("#FFFFFF")); H("RibbonBorder", C("#E3E0EC")); H("Divider", C("#E3E0EC"));
+                H("Text", C("#1A1730")); H("TextSecondary", C("#5E5A73")); H("ControlBorder", C("#E3E0EC"));
+                H("InputBorder", C("#D9D5E6")); H("CardBg", C("#FFFFFF"));
             }
             else
             {
-                foreach (var k in new[] { "WindowBg", "ChromeBg", "CanvasBg" }) B(k, C("#110F1C"));
-                B("StatusBg", C("#1A1828")); B("RibbonBg", C("#1A1828")); B("RibbonBorder", C("#2D2A40")); B("Divider", C("#2D2A40"));
-                B("Text", C("#E9E7F2")); B("TextSecondary", C("#A29DB8")); B("ControlBorder", C("#2D2A40"));
-                B("InputBg", C("#15131F")); B("InputBorder", C("#3A3652")); B("CardBg", C("#1A1828"));
-                B("ButtonBg", C("#232033")); B("ButtonHoverBg", C("#2B2840")); B("MenuBg", C("#1A1828")); B("MenuHover", C("#2A2742"));
+                foreach (var k in new[] { "WindowBg", "ChromeBg", "CanvasBg" }) H(k, C("#110F1C"));
+                H("StatusBg", C("#1A1828")); H("RibbonBg", C("#1A1828")); H("RibbonBorder", C("#2D2A40")); H("Divider", C("#2D2A40"));
+                H("Text", C("#E9E7F2")); H("TextSecondary", C("#A29DB8")); H("ControlBorder", C("#2D2A40"));
+                H("InputBg", C("#15131F")); H("InputBorder", C("#3A3652")); H("CardBg", C("#1A1828"));
+                H("ButtonBg", C("#232033")); H("ButtonHoverBg", C("#2B2840")); H("MenuBg", C("#1A1828")); H("MenuHover", C("#2A2742"));
             }
         }
 
@@ -124,6 +127,47 @@ public static class Theme
             style.Palettes[ThemeVariant.Dark] = new ColorPaletteResources { Accent = IsDark ? acc : C("#8C96F7") };
         }
         r["SystemAccentColor"] = acc;
+    }
+
+    private static readonly Color HawklinePurple = C("#5B3FD9");
+
+    /// <summary>
+    /// Hawkline's navy sidebar, lavender workspace and borders are tinted with its purple. With another accent they
+    /// take that accent's hue instead (and less color for a grayish accent such as Graphite), at the same lightness,
+    /// so the whole Hawkline look matches the accent. Purple (and Default in Hawkline) leaves them exactly as they were.
+    /// </summary>
+    public static Color TintToAccent(Color c, Color accentLight)
+    {
+        if (accentLight == HawklinePurple) return c;
+        var (h, s, l) = ToHsl(c);
+        if (s < 0.02) return c;   // white, black and grays stay as they are
+        var (ah, aS, _) = ToHsl(accentLight);
+        var (ph, pS, _) = ToHsl(HawklinePurple);
+        double hue = (h + (ah - ph) + 360) % 360;
+        return FromHsl(hue, s * Math.Min(1.0, aS / pS), l, c.A);
+    }
+
+    private static (double H, double S, double L) ToHsl(Color c)
+    {
+        double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
+        double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b)), l = (max + min) / 2, d = max - min;
+        if (d < 1e-9) return (0, 0, l);
+        double s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        double h = max == r ? (g - b) / d + (g < b ? 6 : 0) : max == g ? (b - r) / d + 2 : (r - g) / d + 4;
+        return (h * 60, s, l);
+    }
+
+    private static Color FromHsl(double h, double s, double l, byte a)
+    {
+        double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+        double Ch(double t)
+        {
+            t = (t % 1 + 1) % 1;
+            return t < 1.0 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2.0 / 3 ? p + (q - p) * (2.0 / 3 - t) * 6 : p;
+        }
+        byte B(double v) => (byte)Math.Clamp(Math.Round(v * 255), 0, 255);
+        h /= 360;
+        return Color.FromArgb(a, B(Ch(h + 1.0 / 3)), B(Ch(h)), B(Ch(h - 1.0 / 3)));
     }
 
     private static Color Blend(Color a, Color b, double t) => Color.FromArgb(a.A,

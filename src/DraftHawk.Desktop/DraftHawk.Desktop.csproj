@@ -11,7 +11,7 @@
     <Product>DraftHawk</Product>
     <Company>Bytehawk Studio</Company>
     <Copyright>© Bytehawk Studio</Copyright>
-    <Version>5.3.0</Version>
+    <Version>5.3.1</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon></ApplicationIcon>
     <InvariantGlobalization>false</InvariantGlobalization>

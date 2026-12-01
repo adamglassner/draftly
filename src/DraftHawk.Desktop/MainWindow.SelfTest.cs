@@ -341,6 +341,22 @@ public partial class MainWindow
                     S.Interface = ui; S.Accent = name; SettingsService.Commit(); await Settle(50);
                     Expect($"{name} accent in {ui}", Res() == Want(name), $"{Res()}");
                 }
+            // The whole Hawkline theme follows the accent: sidebar, workspace and borders take its hue.
+            Color R(string k) => (Color)Application.Current!.Resources[k + "Color"]!;
+            S.Interface = InterfaceStyle.Hawkline; S.Accent = "Purple"; SettingsService.Commit(); await Settle();
+            var purpleSidebar = R("HawkSidebar");
+            Expect("Purple keeps Hawkline's own sidebar", purpleSidebar == (Services.Theme.IsDark ? Color.Parse("#0B0A13") : Color.Parse("#1A1730")), $"{purpleSidebar}");
+            S.Accent = "Teal"; SettingsService.Commit(); await Settle();
+            Expect("the sidebar takes the Teal tint", R("HawkSidebar") != purpleSidebar && R("HawkSidebar").G > R("HawkSidebar").R, $"{R("HawkSidebar")}");
+            Expect("the workspace takes the Teal tint", R("WindowBg") == Services.Theme.TintToAccent(Color.Parse("#F4F3F8"), Want("Teal")) || Services.Theme.IsDark, $"{R("WindowBg")}");
+            S.Accent = "Graphite"; SettingsService.Commit(); await Settle();
+            var g = R("HawkSidebar");
+            Expect("Graphite gives a near-gray sidebar", Math.Abs(g.R - g.B) < 20 && Math.Abs(g.G - g.B) < 20, $"{g}");
+            S.Accent = "Rose"; SettingsService.Commit(); await Settle();
+            Shot("hawkline-rose");
+            S.Theme = ThemeMode.Dark; SettingsService.Commit(); await Settle();
+            Shot("hawkline-rose-dark");
+            S.Theme = ThemeMode.Light;
             S.Interface = InterfaceStyle.Hawkline; S.Accent = "Teal"; SettingsService.Commit(); await Settle();
             Shot("hawkline-teal");
             var win = new Dialogs.SettingsWindow();
