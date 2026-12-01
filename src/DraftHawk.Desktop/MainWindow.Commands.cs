@@ -233,6 +233,36 @@ public partial class MainWindow
         await new SettingsWindow().ShowDialog(this);
     }
 
+    /// <summary>The print window (preview on the left, printer and page setup on the right).</summary>
+    public PrintWindow? PrintDialog { get; private set; }
+
+    private async Task Print(bool preview = false)
+    {
+        if (PrintDialog != null) { PrintDialog.Activate(); return; }
+        PrintWindow win;
+        try
+        {
+            win = new PrintWindow(_tab.Box.FlowDocument, _tab.Name, preview);
+        }
+        catch (Exception ex)
+        {
+            await MessageDialog.Show(this, "Print", "DraftHawk couldn't lay out the pages.\n\n" + ex.Message, MessageKind.Error);
+            return;
+        }
+        PrintDialog = win;
+        try
+        {
+            if (App.IsSelfTest) { win.Show(this); return; }   // the self-test drives it and closes it
+            await win.ShowDialog(this);
+        }
+        finally
+        {
+            if (!App.IsSelfTest) PrintDialog = null;
+        }
+        if (win.Result != null) ShowInfo(win.Result);
+        _tab.Box.Focus();
+    }
+
     private void SetInterface(InterfaceStyle style)
     {
         if (S.Interface == style) return;

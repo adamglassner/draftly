@@ -345,6 +345,7 @@ public partial class MainWindow : Window
                 case Avalonia.Input.Key.S: e.Handled = true; await Save(_tab); return;
                 case Avalonia.Input.Key.W: e.Handled = true; await CloseTab(_tab); return;
                 case Avalonia.Input.Key.F: Do(() => ShowFind(false)); return;
+                case Avalonia.Input.Key.P: e.Handled = true; await Print(); return;
                 case Avalonia.Input.Key.H when !OperatingSystem.IsMacOS(): Do(() => ShowFind(true)); return;
                 case Avalonia.Input.Key.OemComma: Do(() => _ = OpenSettings()); return;
                 case Avalonia.Input.Key.OemPlus or Avalonia.Input.Key.Add: Do(() => SetZoom(S.Zoom + 0.1)); return;

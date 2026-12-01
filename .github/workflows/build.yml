@@ -261,9 +261,23 @@ jobs:
           set -o pipefail
           mkdir -p logs
           packaging/desktop/build-linux.sh ${{ steps.v.outputs.version }} linux-x64 2>&1 | tee logs/build-linux.log
+      - name: Virtual printer (CUPS + cups-pdf) for the printing test
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq cups printer-driver-cups-pdf >/dev/null
+          sudo systemctl start cups || sudo service cups start || true
+          for i in $(seq 1 30); do lpstat -e 2>/dev/null | grep -qx PDF && break; sleep 1; done
+          if ! lpstat -e 2>/dev/null | grep -qx PDF; then
+            ppd=$(lpinfo -m | grep -i cups-pdf | head -1 | cut -d' ' -f1)
+            sudo lpadmin -p PDF -E -v cups-pdf:/ -m "$ppd"
+          fi
+          sudo cupsenable PDF || true
+          sudo cupsaccept PDF || true
+          lpstat -t || true
+          echo "DRAFTHAWK_TEST_PRINTER=PDF" >> "$GITHUB_ENV"
+          echo "DRAFTHAWK_TEST_PRINT_DIR=$HOME/PDF" >> "$GITHUB_ENV"
       - name: Self-test (under Xvfb, with screenshots)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libice6 libsm6 libfontconfig1 fonts-noto-core >/dev/null
+          sudo apt-get install -y -qq xvfb libice6 libsm6 libfontconfig1 fonts-noto-core >/dev/null
           mkdir -p screenshots-desktop
           xvfb-run -a -s "-screen 0 1600x1000x24" timeout 600 dist-desktop/publish-linux-x64/DraftHawk --self-test "$PWD/logs/selftest-linux.txt" "$PWD/screenshots-desktop/linux" || code=$?
           cat logs/selftest-linux.txt || echo "(no self-test results)"

@@ -274,6 +274,8 @@ public partial class MainWindow
             Tool("New", $"New ({Key("N")})", () => NewTab()),
             Tool("Open", $"Open ({Key("O")})", () => _ = OpenDialog()),
             Tool("Save", $"Save ({Key("S")})", () => _ = Save(_tab)),
+            Tool("Print", $"Print ({Key("P")})", () => _ = Print()),
+            Tool("PrintPreview", "Print preview", () => _ = Print(preview: true)),
             Sep(),
             Tool("Cut", "Cut", () => { _tab.Box.Cut(); RefreshAfterEdit(); }),
             Tool("Copy", "Copy", _tab.Box.Copy),
@@ -380,7 +382,15 @@ public partial class MainWindow
         };
         ToolTip.SetTip(save, $"Save ({Key("S")})");
         save.Click += (_, _) => _ = Save(_tab);
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _hawkUndo, _hawkRedo, save } };
+        var print = new Button
+        {
+            Classes = { "hawkCard" },
+            Height = 38,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Icon("Print", 16), new TextBlock { Text = "Print", VerticalAlignment = VerticalAlignment.Center } } },
+        };
+        ToolTip.SetTip(print, $"Print ({Key("P")})");
+        print.Click += (_, _) => _ = Print();
+        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _hawkUndo, _hawkRedo, print, save } };
         var header = new DockPanel { Margin = new Thickness(20, 16, 20, 10) };
         DockPanel.SetDock(right, Dock.Right);
         header.Children.Add(right);

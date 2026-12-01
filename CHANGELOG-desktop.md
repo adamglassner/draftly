@@ -2,6 +2,16 @@
 
 Newest first. The Windows app's changes are in CHANGELOG.md; both share one version number.
 
+## 5.1.0 - 2026-12-01 — printing
+
+### Added
+- **Printing on macOS and Linux.** File › Print (⌘P on a Mac, Ctrl+P on Linux), the Print button in Hawkline's header, or the print buttons on the Classic toolbar. It prints to any printer set up on the computer (System Settings › Printers & Scanners on a Mac; CUPS on Linux).
+- **Print preview.** The print window shows every page exactly as it will print, with Previous and Next (or the arrow keys and the scroll wheel). File › Print preview opens it too.
+- **Page setup** in the same window: Letter or A4 paper, portrait or landscape, four margin sizes, and page numbers at the bottom. DraftHawk remembers your choices. New installs start on A4 in countries that use it and Letter elsewhere.
+- **Copies and page ranges**, like "1-3, 5".
+- **Save as PDF**, from the print window, for sending or printing elsewhere.
+- Pages break only between lines, so a line is never cut in half across two pages.
+
 ## 5.0.0 - 2026-12-01 — the Hawkline version
 
 The first DraftHawk for **macOS** and **Linux**, with the same layout and colours as the Windows app.
@@ -19,5 +29,3 @@ The first DraftHawk for **macOS** and **Linux**, with the same layout and colour
 - **Updates:** DraftHawk checks GitHub for a newer version once a day (you can turn this off in Settings).
 - Keyboard shortcuts use ⌘ on a Mac and Ctrl on Linux.
 
-### Not in this version
-- Printing. Save the document and print it from TextEdit, LibreOffice or your browser for now.

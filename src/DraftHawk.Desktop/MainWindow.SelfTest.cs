@@ -80,7 +80,7 @@ public partial class MainWindow
             foreach (var name in new[] { "New", "Open", "Save", "Undo", "Redo", "Cut", "Copy", "Paste", "Find", "Replace", "Bold", "Italic", "Underline", "Strike",
                          "TextColor", "Highlight", "Bullets", "Numbering", "AlignLeft", "AlignCenter", "AlignRight", "Justify", "Picture", "DateTime", "Settings",
                          "Sun", "Moon", "ZoomIn", "ZoomOut", "PageWidth", "Close", "Plus", "Minus", "ChevronDown", "More", "Document", "Markdown", "TextFile",
-                         "Recent", "Heading", "StatusBar", "Menu", "LineSpacing", "Update", "Export", "SelectAll", "Classic", "Hawkline", "Font", "Info", "Warning", "Help" })
+                         "Recent", "Heading", "StatusBar", "Menu", "LineSpacing", "Update", "Export", "SelectAll", "Classic", "Hawkline", "Font", "Info", "Warning", "Help", "Print", "PrintPreview", "ChevronLeft", "ChevronRight" })
                 if (Icons.Get(name) == null) bad.Add(name);
             Expect("icons parse", bad.Count == 0, "missing or unreadable: " + string.Join(", ", bad));
             await Task.CompletedTask;
@@ -321,6 +321,119 @@ public partial class MainWindow
             await Settle(400);
             Shot("ribbon-view-tab");
             _ribbonTab = "Home"; SettingsService.Commit();
+        });
+
+        await Step("printing", async () =>
+        {
+            // A document long enough for several pages: a title, then numbered paragraphs that wrap.
+            var tab = NewTab();
+            var box = tab.Box;
+            box.InsertTextAtCaret("Printing test");
+            ApplyStyle("Title");
+            for (int i = 1; i <= 60; i++)
+            {
+                box.InsertParagraphBreak();
+                box.InsertTextAtCaret($"Paragraph {i}. DraftHawk lays the document out on pages and only breaks a page between lines, so no line is ever cut in half across two pages.");
+            }
+            await Settle(300);
+            S.PrintPaper = "Letter"; S.PrintLandscape = false; S.PrintMargin = 1; S.PrintPageNumbers = false;
+
+            await Print();
+            var win = PrintDialog;
+            Expect("print window opens", win != null);
+            if (win == null) return;
+            await Settle(500);
+            int letter = win.PageCount;
+            Expect("long document has several pages", letter >= 3, $"{letter} pages");
+
+            // Every page's content fits inside the margins, and pages only break between lines.
+            var layout = win.Layout;
+            var pages = Printing.Paginate(box.FlowDocument, layout);
+            Expect("pages fit inside the margins", pages.All(p => p.Used <= layout.ContentSize.Height + 0.5),
+                string.Join(", ", pages.Select(p => p.Used.ToString("0"))) + " of " + layout.ContentSize.Height.ToString("0"));
+            Expect("every paragraph is on a page", pages.Sum(p => p.Fragments.Count) >= box.FlowDocument.Blocks.Count,
+                $"{pages.Sum(p => p.Fragments.Count)} pieces for {box.FlowDocument.Blocks.Count} paragraphs");
+            Expect("pages are full before the next starts", pages.Take(pages.Count - 1).All(p => p.Used > layout.ContentSize.Height * 0.85),
+                string.Join(", ", pages.Select(p => p.Used.ToString("0"))));
+
+            // Page setup changes the pages.
+            win.SetLayout("Letter", landscape: true, 1, pageNumbers: true);
+            await Settle(200);
+            Expect("landscape needs more pages", win.PageCount > letter, $"{win.PageCount} vs {letter}");
+            Expect("page setup is remembered", S.PrintLandscape && S.PrintPageNumbers);
+            win.SetLayout("A4", landscape: false, 0.5, pageNumbers: true);
+            await Settle(200);
+            Expect("narrow margins need fewer pages", win.PageCount < letter, $"{win.PageCount} vs {letter}");
+            Expect("A4 page size", Math.Abs(win.Layout.PageSize.Width - 793.7) < 1 && Math.Abs(win.Layout.PageSize.Height - 1122.5) < 1);
+            win.SetLayout("Letter", landscape: false, 1, pageNumbers: true);
+            await Settle(200);
+            win.ShowPage(1);
+            await Settle(200);
+            Expect("preview moves between pages", win.CurrentPage == 1);
+            if (App.SelfTestShots != null)
+            {
+                using var rtb = new RenderTargetBitmap(new PixelSize((int)win.Bounds.Width, (int)win.Bounds.Height));
+                rtb.Render(win);
+                rtb.Save(System.IO.Path.Combine(App.SelfTestShots, "print-window.png"));
+                using var page = Printing.RenderPage(Printing.Paginate(box.FlowDocument, win.Layout), 0, win.Layout, 96);
+                page.Save(System.IO.Path.Combine(App.SelfTestShots, "print-page-1.png"));
+            }
+
+            // Save as PDF: one PDF page per page, and a page range.
+            var pdf = System.IO.Path.Combine(dir, "printed.pdf");
+            var err = await win.SavePdfAsync(pdf);
+            Expect("save as PDF", err == null && File.Exists(pdf), err);
+            if (File.Exists(pdf))
+            {
+                var bytes = File.ReadAllBytes(pdf);
+                var text = Encoding.Latin1.GetString(bytes);
+                int pdfPages = System.Text.RegularExpressions.Regex.Matches(text, @"/Type\s*/Page\b(?!s)").Count;
+                Expect("PDF is a PDF", text.StartsWith("%PDF-"));
+                Expect("PDF has every page", pdfPages == win.PageCount, $"{pdfPages} PDF pages, {win.PageCount} pages");
+                Expect("PDF pages are printed at full resolution", bytes.Length > 40_000 * win.PageCount, $"{bytes.Length:N0} bytes");
+            }
+            win.SetRange("2-3");
+            var two = System.IO.Path.Combine(dir, "two.pdf");
+            err = await win.SavePdfAsync(two);
+            int twoPages = File.Exists(two) ? System.Text.RegularExpressions.Regex.Matches(Encoding.Latin1.GetString(File.ReadAllBytes(two)), @"/Type\s*/Page\b(?!s)").Count : -1;
+            Expect("PDF of pages 2-3", err == null && twoPages == 2, err ?? $"{twoPages} pages");
+            win.SetRange("99");
+            Expect("a page that doesn't exist is refused", Printing.ParseRange("99", win.PageCount) == null && !win.CanPrint);
+            Expect("page ranges", Printing.ParseRange("1-2, 4", 5) is [0, 1, 3] && Printing.ParseRange("3-", 4) is [2, 3]
+                && Printing.ParseRange("x", 4) == null && Printing.ParseRange("2-1", 4) == null && Printing.ParseRange("", 2) is [0, 1]);
+            win.SetRange(null);
+
+            // Real printing through CUPS. CI sets up a virtual "PDF" printer on Linux; elsewhere this just lists printers.
+            await win.LoadPrintersAsync();
+            _log.AppendLine("INFO  printers: " + (win.PrinterNames.Count == 0 ? "none" : string.Join(", ", win.PrinterNames)));
+            var testPrinter = Environment.GetEnvironmentVariable("DRAFTHAWK_TEST_PRINTER");
+            var outDir = Environment.GetEnvironmentVariable("DRAFTHAWK_TEST_PRINT_DIR");
+            if (!string.IsNullOrEmpty(testPrinter))
+            {
+                Expect("test printer is listed", win.PrinterNames.Contains(testPrinter), string.Join(", ", win.PrinterNames));
+                var before = outDir != null && Directory.Exists(outDir) ? Directory.GetFiles(outDir).ToHashSet() : new HashSet<string>();
+                err = await win.PrintAsync();
+                Expect("print to " + testPrinter, err == null, err);
+                if (err == null && outDir != null)
+                {
+                    string? printed = null;
+                    for (int i = 0; i < 120 && printed == null; i++)
+                    {
+                        await Task.Delay(500);
+                        if (Directory.Exists(outDir))
+                            printed = Directory.GetFiles(outDir).FirstOrDefault(f => !before.Contains(f) && new FileInfo(f).Length > 0);
+                    }
+                    Expect("the printer produced the document", printed != null, "nothing arrived in " + outDir);
+                    Expect("info bar after printing", win.Result?.StartsWith("Sent ") == true, win.Result);
+                }
+            }
+            win.Close();
+            PrintDialog = null;
+            S.PrintPaper = ""; S.PrintLandscape = false; S.PrintMargin = 1; S.PrintPageNumbers = false;
+            SettingsService.Save();
+            tab.MarkSaved();
+            await CloseTab(tab);
+            await Settle();
         });
 
         await Step("settings window", async () =>

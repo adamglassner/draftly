@@ -2,6 +2,13 @@
 
 All notable changes to Draftly. Newest first.
 
+## 5.1.0 - 2026-12-01 — printing everywhere
+
+### Added
+- **Printing, print preview and page setup on macOS and Linux**, to match Windows: File › Print, the Print button in Hawkline's header, copies, page ranges, paper size, orientation, margins, page numbers, and Save as PDF. See CHANGELOG-desktop.md.
+
+Nothing changes in the Windows app in this release; it already prints (File › Print, Print preview and Page setup, and the Print button in Hawkline).
+
 ## 5.0.0 - 2026-12-01 — the Hawkline version
 
 ### Added

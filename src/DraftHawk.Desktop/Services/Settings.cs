@@ -24,6 +24,15 @@ public sealed class AppSettings
     public bool CheckForUpdates { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; }
     public string SkippedUpdate { get; set; } = "";
+
+    // Printing and page setup (the same choices as the Windows app's Page setup)
+    /// <summary>"Letter" or "A4". Empty: A4 in metric countries, Letter elsewhere.</summary>
+    public string PrintPaper { get; set; } = "";
+    public bool PrintLandscape { get; set; }
+    /// <summary>Margins in inches, all four sides.</summary>
+    public double PrintMargin { get; set; } = 1.0;
+    public bool PrintPageNumbers { get; set; }
+    public string LastPrinter { get; set; } = "";
 }
 
 public static class SettingsService
