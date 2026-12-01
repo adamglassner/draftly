@@ -61,7 +61,6 @@ public partial class MainWindow : Window
         CanvasHost.SizeChanged += (_, _) => UpdatePageWidth();
 
         AddHandler(KeyDownEvent, Window_KeyDown, RoutingStrategies.Tunnel);
-        SetUpMacMenuBar();
         Closing += MainWindow_Closing;
         SettingsService.Changed += ApplySettings;
 
@@ -71,6 +70,7 @@ public partial class MainWindow : Window
 
         NewTab();
         ApplySettings();
+        SetUpMacMenuBar();   // after the first tab: the menus look at the current document
 
         Opened += async (_, _) =>
         {

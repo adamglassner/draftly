@@ -97,6 +97,7 @@ public partial class MainWindow
     private void FillMacMenu(NativeMenu menu, string title)
     {
         menu.Items.Clear();
+        if (_tab == null) return;   // filled when it opens
         foreach (var i in MacMenuItems(title)) menu.Items.Add(ToNative(i));
     }
 
