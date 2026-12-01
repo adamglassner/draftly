@@ -100,7 +100,7 @@ public partial class MainWindow : Window
             LineBreakOnShiftEnter = true,
         };
         box.ApplyBlackOnWhite();
-        box.FlowDocument.SelectionChanged += _ => Dispatcher.UIThread.Post(UpdateFormattingUi);
+        box.DocumentSelectionChanged += () => Dispatcher.UIThread.Post(UpdateFormattingUi);
         return box;
     }
 

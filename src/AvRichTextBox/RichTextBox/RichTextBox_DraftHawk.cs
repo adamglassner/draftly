@@ -163,4 +163,29 @@ public partial class RichTextBox
     public int SelectionStart => FlowDoc.Selection.Start;
     public int SelectionLength => FlowDoc.Selection.Length;
     public string SelectedText => FlowDoc.Selection.Text;
+
+    // ---------------------------------------------------------------- document-level hooks for the app
+
+    /// <summary>The page margins inside the editor.</summary>
+    public Thickness PagePadding { get => FlowDoc.PagePadding; set => FlowDoc.PagePadding = value; }
+
+    private FlowDocument? hookedDoc;
+    private Action? documentSelectionChanged;
+
+    /// <summary>Raised when the caret or selection moves, including after a new document is loaded.</summary>
+    public event Action? DocumentSelectionChanged
+    {
+        add { documentSelectionChanged += value; HookDocument(); }
+        remove { documentSelectionChanged -= value; }
+    }
+
+    internal void HookDocument()
+    {
+        if (ReferenceEquals(hookedDoc, FlowDoc) || FlowDoc == null) return;
+        if (hookedDoc != null) hookedDoc.SelectionChanged -= OnDocumentSelectionChanged;
+        hookedDoc = FlowDoc;
+        hookedDoc.SelectionChanged += OnDocumentSelectionChanged;
+    }
+
+    private void OnDocumentSelectionChanged(TextRange _) => documentSelectionChanged?.Invoke();
 }

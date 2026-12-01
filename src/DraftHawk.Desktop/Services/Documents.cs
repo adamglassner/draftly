@@ -109,7 +109,7 @@ public static class Documents
 
     private static void Prepare(RichTextBox box)
     {
-        box.FlowDocument.PagePadding = PageMargins;
+        box.PagePadding = PageMargins;
         box.ClearHistory();
         box.SelectRange(0, 0);
     }

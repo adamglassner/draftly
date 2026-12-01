@@ -46,6 +46,13 @@ public partial class RichTextBox : UserControl
 
         this.Focusable = true;
 
+        // DraftHawk: create the document now, not when the control first joins the window, so an editor for a
+        // background tab can load and save files before it's ever shown.
+        if (FlowDocument == null)
+        {
+            FlowDocument = new();
+            FlowDoc.NewDocument();
+        }
     }
 
     private void InitializeAdornerElements()
@@ -120,6 +127,7 @@ public partial class RichTextBox : UserControl
     {
         DocIC.DataContext = RtbVm.FlowDoc;
         UpdateAllInlines();
+        HookDocument();   // DraftHawk
     }
 
     private void RichTextBox_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
