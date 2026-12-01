@@ -52,7 +52,17 @@ public partial class FlowDocument
     // does nothing for an empty selection, so a formatting toolbar would appear dead.
     private readonly Dictionary<AvaloniaProperty, object> pendingTypingFormats = [];
 
-    internal bool HasPendingTypingFormats => pendingTypingFormats.Count > 0;
+    internal bool HasPendingTypingFormats { get { DropStalePendingFormats(); return pendingTypingFormats.Count > 0; } }
+
+    // DraftHawk: a typing format belongs to the caret position it was chosen at. Moving the caret, selecting text or
+    // loading another document throws it away, as in WordPad (otherwise a blank tab's font would follow into a file).
+    private int pendingFormatsAt = -1;
+    private void DropStalePendingFormats()
+    {
+        if (pendingTypingFormats.Count > 0 && (Selection.Length > 0 || Selection.Start != pendingFormatsAt))
+            pendingTypingFormats.Clear();
+    }
+    internal void ClearPendingTypingFormats() => pendingTypingFormats.Clear();
 
     public void ApplyFormattingOrTypingFormat(AvaloniaProperty avProperty, object value)
     {
@@ -67,12 +77,15 @@ public partial class FlowDocument
 
         // Bold, italic and decorations toggle against the run format: the same value again before typing cancels
         // the pending toggle, as a second Ctrl+B does. The other properties set their value, the last one wins.
+        DropStalePendingFormats();
         if (IsToggleFormat(avProperty) && pendingTypingFormats.TryGetValue(avProperty, out object? pending) && Equals(pending, value))
         {
             pendingTypingFormats.Remove(avProperty);
             return;
         }
 
+        DropStalePendingFormats();
+        pendingFormatsAt = Selection.Start;
         pendingTypingFormats[avProperty] = value;
     }
 
@@ -91,6 +104,7 @@ public partial class FlowDocument
     // the value of the run holding the caret.
     public object? GetCaretFormat(AvaloniaProperty avProperty)
     {
+        DropStalePendingFormats();
         if (pendingTypingFormats.TryGetValue(avProperty, out object? pending))
             return pending;
 

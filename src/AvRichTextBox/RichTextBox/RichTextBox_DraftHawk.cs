@@ -26,7 +26,7 @@ public partial class RichTextBox
     public int ChangeStamp => HashCode.Combine(FlowDoc.Undos.Count, FlowDoc.Undos.Count > 0 ? FlowDoc.Undos[^1] : null);
 
     /// <summary>Forgets the undo history (after opening a file).</summary>
-    public void ClearHistory() { FlowDoc.Undos.Clear(); FlowDoc.Redos.Clear(); }
+    public void ClearHistory() { FlowDoc.Undos.Clear(); FlowDoc.Redos.Clear(); FlowDoc.ClearPendingTypingFormats(); }
 
     // ---------------------------------------------------------------- character formatting
 
