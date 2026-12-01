@@ -308,7 +308,7 @@ public partial class MainWindow
                     var sizeShown = sizeTb?.Text;
                     if (CurrentStyleName() == "Title")
                         Expect($"{name}: size box shows the Title's size", _sizeBoxes[0].Text == FormatPoints(_tab.Box.CurrentParagraphLook().Size * 72 / 96),
-                            $"'{_sizeBoxes[0].Text}'");
+                            $"'{_sizeBoxes[0].Text}'; {_tab.Box.DescribeCaret()}");
                     Expect($"{name}: font size box shows a size", !string.IsNullOrEmpty(sizeShown) && sizeTb!.Bounds.Height >= 20
                         && sizeTb.Bounds.Height <= _sizeBoxes[0].Bounds.Height + 0.5
                         && sizeTb.Bounds.Width <= _sizeBoxes[0].Bounds.Width - 24,

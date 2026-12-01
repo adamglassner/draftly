@@ -233,4 +233,15 @@ public partial class RichTextBox
     public string DescribeParagraphs() =>
         $"sel {FlowDoc.Selection.Start}+{FlowDoc.Selection.Length}; selected {FlowDoc.GetSelectedParagraphs.Count}; " +
         string.Join(" ", FlowDoc.AllParagraphs.Select(p => $"[{p.StartInDoc}-{p.EndInDoc} '{p.Text.Replace("\r", "")}' list='{p.ListMarker}' al={p.TextAlignment}]"));
+
+    /// <summary>For the self-test's failure messages: what's at the caret.</summary>
+    public string DescribeCaret()
+    {
+        var sel = FlowDoc.Selection;
+        var si = sel.StartInline;
+        string inl = si is EditableRun r ? $"run '{r.Text}' size {r.FontSize} local {r.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty)}" : si?.GetType().Name ?? "null";
+        var par = sel.GetStartPar();
+        string runs = par == null ? "no paragraph" : string.Join(" | ", par.Inlines.OfType<EditableRun>().Select(x => $"'{x.Text}' {x.FontSize}"));
+        return $"sel {sel.Start}+{sel.Length}; start inline {inl}; paragraph size {par?.FontSize}: {runs}; caret format {FlowDoc.GetCaretFormat(Avalonia.Controls.Documents.TextElement.FontSizeProperty)}";
+    }
 }
