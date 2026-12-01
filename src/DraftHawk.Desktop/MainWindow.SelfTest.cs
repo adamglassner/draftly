@@ -334,7 +334,7 @@ public partial class MainWindow
             box.InsertTextAtCaret("Paragraph 0. Normal text after the title.");
             box.SelectRange(box.DocumentText.Length - 1, 0);
             Expect("Enter in normal text is left to the editor", !HandleEnterAfterHeading());
-            for (int i = 1; i <= 60; i++)
+            for (int i = 1; i <= 150; i++)
             {
                 box.InsertParagraphBreak();
                 box.InsertTextAtCaret($"Paragraph {i}. DraftHawk lays the document out on pages and only breaks a page between lines, so no line is ever cut in half across two pages.");
