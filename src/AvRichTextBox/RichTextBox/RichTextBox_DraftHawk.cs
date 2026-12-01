@@ -135,7 +135,19 @@ public partial class RichTextBox
 
     // ---------------------------------------------------------------- inserting and finding
 
-    public void InsertTextAtCaret(string text) { if (!IsReadOnly) FlowDoc.InsertText(text); }
+    public void InsertTextAtCaret(string text)
+    {
+        if (IsReadOnly) return;
+        FlowDoc.InsertText(text);
+        ClampCaret();
+    }
+
+    /// <summary>Keeps the caret inside the document (inserting at the very end could leave it one past it).</summary>
+    private void ClampCaret()
+    {
+        int end = FlowDoc.DocEndPoint;
+        if (FlowDoc.Selection.Length == 0 && FlowDoc.Selection.Start > end) FlowDoc.Select(end, 0);
+    }
 
     /// <summary>Starts a new paragraph at the caret (as pressing Enter does).</summary>
     public void InsertParagraphBreak()
@@ -146,7 +158,7 @@ public partial class RichTextBox
         // Put the caret at the start of the new paragraph and refresh which run it's in, so text inserted next
         // goes into the new paragraph (typing does this through the keyboard handler).
         int now = FlowDoc.Selection.Start;
-        FlowDoc.Select(now == at ? at + 1 : now, 0);
+        FlowDoc.Select(Math.Min(now == at ? at + 1 : now, FlowDoc.DocEndPoint), 0);
     }
 
     /// <summary>Sets the font and size of the whole document: used for a new, empty document.</summary>
