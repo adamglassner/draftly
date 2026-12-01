@@ -1,0 +1,145 @@
+DraftHawk 5.3.1 self-test on Linux (Unix 6.8.0.1073), 7:18 PM
+PASS  icons parse
+PASS  typing
+PASS  dirty after typing
+PASS  title shows unsaved
+PASS  undo
+PASS  redo
+PASS  word count
+PASS  bold
+PASS  italic
+PASS  underline
+PASS  font size
+PASS  text color
+PASS  size box shows 18
+PASS  size box displays 18 on screen
+PASS  size box displays 26.5 on screen
+PASS  bold button lights up
+PASS  bullets
+PASS  numbering
+PASS  list off
+PASS  center
+PASS  heading 1
+PASS  normal style
+PASS  line spacing
+PASS  find
+PASS  find nothing
+PASS  replace all
+PASS  save rtf
+PASS  saved clears dirty
+PASS  open rtf
+PASS  rtf text round trip
+PASS  rtf bold round trip
+PASS  opening the same file switches to it
+PASS  recent files
+PASS  open txt
+PASS  txt text
+PASS  save txt
+PASS  txt round trip
+PASS  open md
+PASS  md text
+PASS  save md
+PASS  md round trip
+PASS  new tab
+PASS  close dirty tab asks
+PASS  tab closed
+PASS  next tab
+PASS  zoom
+PASS  ribbon-light: chrome built
+PASS  ribbon-light: sidebar
+PASS  ribbon-light: dark flag
+PASS  ribbon-light: formatting controls registered
+PASS  ribbon-light: size box shows the Title's size
+PASS  ribbon-light: font size box shows a size
+PASS  ribbon-dark: chrome built
+PASS  ribbon-dark: sidebar
+PASS  ribbon-dark: dark flag
+PASS  ribbon-dark: formatting controls registered
+PASS  ribbon-dark: size box shows the Title's size
+PASS  ribbon-dark: font size box shows a size
+PASS  classic-light: chrome built
+PASS  classic-light: sidebar
+PASS  classic-light: dark flag
+PASS  classic-light: formatting controls registered
+PASS  classic-light: toolbar fits
+PASS  classic-light: size box shows the Title's size
+PASS  classic-light: font size box shows a size
+PASS  classic-dark: chrome built
+PASS  classic-dark: sidebar
+PASS  classic-dark: dark flag
+PASS  classic-dark: formatting controls registered
+PASS  classic-dark: toolbar fits
+PASS  classic-dark: size box shows the Title's size
+PASS  classic-dark: font size box shows a size
+PASS  hawkline-light: chrome built
+PASS  hawkline-light: sidebar
+PASS  hawkline-light: dark flag
+PASS  hawkline-light: formatting controls registered
+PASS  hawkline-light: toolbar fits
+PASS  hawkline-light: size box shows the Title's size
+PASS  hawkline-light: font size box shows a size
+PASS  hawkline-dark: chrome built
+PASS  hawkline-dark: sidebar
+PASS  hawkline-dark: dark flag
+PASS  hawkline-dark: formatting controls registered
+PASS  hawkline-dark: toolbar fits
+PASS  hawkline-dark: size box shows the Title's size
+PASS  hawkline-dark: font size box shows a size
+PASS  Default accent: Hawkline purple
+PASS  Default accent: Indigo in the ribbon
+PASS  Teal accent in Hawkline
+PASS  Rose accent in Hawkline
+PASS  Teal accent in Ribbon
+PASS  Rose accent in Ribbon
+PASS  Teal accent in Classic
+PASS  Rose accent in Classic
+PASS  Purple keeps Hawkline's own sidebar
+PASS  the sidebar takes the Teal tint
+PASS  the workspace takes the Teal tint
+PASS  Graphite gives a near-gray sidebar
+PASS  Settings shows the accent swatches
+PASS  choosing a swatch sets the accent
+INFO  not a Mac: the menus stay in the window
+PASS  the page is dark in dark mode
+PASS  text shows light on the dark page
+PASS  text on a light highlight stays dark
+PASS  colored text keeps its color
+PASS  dark page saves black text
+PASS  text is light again after saving
+PASS  printed page is white
+PASS  reopen
+PASS  opened file shows light on the dark page
+PASS  dark page can be turned off
+PASS  bullets show light on the dark page
+PASS  light mode: white page
+PASS  Enter after the Title starts normal text
+PASS  Enter in normal text is left to the editor
+PASS  print window opens
+PASS  long document has several pages
+PASS  pages fit inside the margins
+PASS  every paragraph is on a page
+PASS  pages are full before the next starts
+PASS  landscape needs more pages
+PASS  page setup is remembered
+PASS  narrow margins need fewer pages
+PASS  A4 page size
+PASS  preview moves between pages
+PASS  save as PDF
+PASS  PDF is a PDF
+PASS  PDF has every page
+PASS  PDF pages are printed at full resolution
+PASS  PDF of pages 2-3
+PASS  a page that doesn't exist is refused
+PASS  page ranges
+INFO  printers: PDF
+PASS  test printer is listed
+PASS  print to PDF
+PASS  the printer produced the document
+PASS  info bar after printing
+PASS  settings pages
+PASS  settings saved and loaded
+PASS  changelog embedded
+PASS  version
+PASS  update compare
+PASS  plain text to rtf escapes
+RESULT: PASS

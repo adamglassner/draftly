@@ -1,0 +1,31 @@
+  Determining projects to restore...
+  Restored /Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj (in 1.7 sec).
+  Restored /Users/runner/work/draftly/draftly/src/AvRichTextBox/AvRichTextBox.csproj (in 1.7 sec).
+  AvRichTextBox -> /Users/runner/work/draftly/draftly/src/AvRichTextBox/bin/Release/net10.0/AvRichTextBox.dll
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/Dialogs/PrintWindow.cs(41,47): warning CS0618: 'TextBox.Watermark' is obsolete: 'Use PlaceholderText instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/Services/Printing.cs(364,9): warning CS0618: 'Bitmap.Save(Stream, int?)' is obsolete: 'Use the overload accepting BitmapEncoderOptions instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/MainWindow.SelfTest.cs(61,13): warning CS0618: 'Bitmap.Save(string, int?)' is obsolete: 'Use the overload accepting BitmapEncoderOptions instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/MainWindow.SelfTest.cs(374,17): warning CS0618: 'Bitmap.Save(string, int?)' is obsolete: 'Use the overload accepting BitmapEncoderOptions instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/MainWindow.SelfTest.cs(556,17): warning CS0618: 'Bitmap.Save(string, int?)' is obsolete: 'Use the overload accepting BitmapEncoderOptions instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/MainWindow.SelfTest.cs(558,17): warning CS0618: 'Bitmap.Save(string, int?)' is obsolete: 'Use the overload accepting BitmapEncoderOptions instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/MainWindow.SelfTest.cs(629,21): warning CS0618: 'Bitmap.Save(string, int?)' is obsolete: 'Use the overload accepting BitmapEncoderOptions instead.' [/Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/DraftHawk.Desktop.csproj]
+  DraftHawk.Desktop -> /Users/runner/work/draftly/draftly/src/DraftHawk.Desktop/bin/Release/net10.0/osx-x64/DraftHawk.dll
+  DraftHawk.Desktop -> /Users/runner/work/draftly/draftly/dist-desktop/publish-osx-x64/
+/Users/runner/work/draftly/draftly/dist-desktop/osx-x64/DraftHawk.app: replacing existing signature
+signature ok
+created: /Users/runner/work/draftly/draftly/dist-desktop/DraftHawk-5.3.1-macOS-x64.dmg
+total 422024
+drwxr-xr-x   14 runner  staff       448 Dec  1 19:39 .
+drwxr-xr-x   17 runner  staff       544 Dec  1 19:38 ..
+drwxr-xr-x   12 runner  staff       384 Dec  1 19:38 AppIcon-osx-arm64.iconset
+drwxr-xr-x   12 runner  staff       384 Dec  1 19:39 AppIcon-osx-x64.iconset
+drwxr-xr-x    4 runner  staff       128 Dec  1 19:38 dmg-osx-arm64
+drwxr-xr-x    4 runner  staff       128 Dec  1 19:39 dmg-osx-x64
+-rw-r--r--@   1 runner  staff  55841219 Dec  1 19:39 DraftHawk-5.3.1-macOS-arm64.dmg
+-rw-r--r--    1 runner  staff  49382206 Dec  1 19:38 DraftHawk-5.3.1-macOS-arm64.zip
+-rw-r--r--@   1 runner  staff  58576354 Dec  1 19:39 DraftHawk-5.3.1-macOS-x64.dmg
+-rw-r--r--    1 runner  staff  51633798 Dec  1 19:39 DraftHawk-5.3.1-macOS-x64.zip
+drwxr-xr-x    3 runner  staff        96 Dec  1 19:38 osx-arm64
+drwxr-xr-x    3 runner  staff        96 Dec  1 19:39 osx-x64
+drwxr-xr-x  233 runner  staff      7456 Dec  1 19:38 publish-osx-arm64
+drwxr-xr-x  233 runner  staff      7456 Dec  1 19:39 publish-osx-x64
