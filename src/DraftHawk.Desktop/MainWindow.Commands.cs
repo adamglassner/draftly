@@ -305,8 +305,15 @@ public partial class MainWindow
             foreach (var box in _sizeBoxes)
             {
                 // Pick the matching list entry when there is one (that's what the box shows), otherwise type it in.
-                var item = (box.ItemsSource as IEnumerable<string>)?.FirstOrDefault(i => i == size);
-                box.SelectedItem = item;
+                // a size that isn't in the list (a Title's 26.5, say) joins it, so the box can always select it.
+                var items = FontSizes.Select(FormatPoints).ToList();
+                if (size != "" && !items.Contains(size))
+                {
+                    items.Add(size);
+                    items = items.OrderBy(i => double.Parse(i)).ToList();
+                }
+                if (!(box.ItemsSource is List<string> cur && cur.SequenceEqual(items))) box.ItemsSource = items;
+                box.SelectedItem = size == "" ? null : size;
                 box.Text = size;
             }
             foreach (var u in _stateUpdaters) u();

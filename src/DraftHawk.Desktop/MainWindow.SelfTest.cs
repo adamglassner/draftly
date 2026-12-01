@@ -132,6 +132,19 @@ public partial class MainWindow
             var shown = _sizeBoxes.Select(sb => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sb).OfType<TextBox>().FirstOrDefault()?.Text
                                                  ?? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sb).OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrEmpty(t.Text))?.Text).ToList();
             Expect("size box displays 18 on screen", shown.All(t => t == "18"), string.Join(",", shown));
+            // A size that isn't in the list shows too.
+            box.SelectRange(6, 9);
+            SetFontSize(26.5);
+            await Settle();
+            box.SelectRange(7, 2);
+            UpdateFormattingUi();
+            await Task.Delay(100);
+            shown = _sizeBoxes.Select(sb => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sb).OfType<TextBox>().FirstOrDefault()?.Text
+                                            ?? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sb).OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrEmpty(t.Text))?.Text).ToList();
+            Expect("size box displays 26.5 on screen", shown.All(t => t == 26.5.ToString("0.#")), string.Join(",", shown));
+            box.SelectRange(6, 9);
+            SetFontSize(18);
+            await Settle();
             Expect("bold button lights up", _toggles.Count > 0);
         });
 
