@@ -18,6 +18,7 @@ public partial class MainWindow
     public static bool UsesMacMenuBar => OperatingSystem.IsMacOS();
 
     public NativeMenu? MacMenu { get; private set; }
+    private static bool _appMenuSet;
 
     private static readonly string[] MacMenuTitles = { "File", "Edit", "Insert", "Format", "View", "Window", "Help" };
 
@@ -35,9 +36,11 @@ public partial class MainWindow
         NativeMenu.SetMenu(this, bar);
         MacMenu = bar;
 
-        // The application menu (shown in bold as "DraftHawk"). macOS adds Services, Hide and Quit after these.
-        if (Application.Current is { } app && NativeMenu.GetMenu(app) == null)
+        // The application menu (shown in bold as "DraftHawk"), in place of Avalonia's "About Avalonia".
+        // Avalonia adds Services, Hide DraftHawk, Hide Others, Show All and Quit after these.
+        if (Application.Current is { } app && !_appMenuSet)
         {
+            _appMenuSet = true;
             var appMenu = new NativeMenu();
             appMenu.Items.Add(MacItem("About DraftHawk", () => _ = new SettingsWindow(SettingsWindow.Page.About).ShowDialog(this)));
             appMenu.Items.Add(MacItem("Check for Updates…", () => _ = Updates.CheckNowAsync(this)));
