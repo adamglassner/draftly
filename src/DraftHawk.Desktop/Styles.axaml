@@ -208,4 +208,12 @@
         <Setter Property="Padding" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
     </Style>
+    <!-- The font size box is editable: its text box must fit the 30-pixel box, or the size is clipped away. -->
+    <Style Selector="ComboBox.toolbar /template/ TextBox#PART_EditableTextBox">
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="8,0,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
 </Styles>

@@ -303,9 +303,12 @@ public partial class MainWindow
                     if (ui != InterfaceStyle.Ribbon)
                         Expect($"{name}: toolbar fits", ToolbarHost.DesiredSize.Width <= room,
                             $"{ToolbarHost.DesiredSize.Width:0} > {room:0}");
-                    var sizeShown = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBox>().FirstOrDefault()?.Text
-                                    ?? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrEmpty(t.Text))?.Text;
-                    Expect($"{name}: font size box shows a size", !string.IsNullOrEmpty(sizeShown),
+                    // The size must be on screen: the inner text box has to be tall enough not to clip it.
+                    var sizeTb = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBox>().FirstOrDefault(t => t.IsEffectivelyVisible);
+                    var sizeShown = sizeTb?.Text;
+                    Expect($"{name}: font size box shows a size", !string.IsNullOrEmpty(sizeShown) && sizeTb!.Bounds.Height >= 20
+                        && sizeTb.Bounds.Height <= _sizeBoxes[0].Bounds.Height + 0.5,
+                        $"inner box {sizeTb?.Bounds.Height:0.#} tall in a {_sizeBoxes[0].Bounds.Height:0.#} box; " +
                         $"box text '{_sizeBoxes[0].Text}', run size {_tab.Box.GetRunFormat(Inline.FontSizeProperty)}, paragraph {_tab.Box.CurrentParagraphLook().Size}");
                     Shot(name);
                 }
