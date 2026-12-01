@@ -62,13 +62,12 @@ public static class PaperSurface
         box.CaretBrush = text;
         box.FlowDocument.SelectionBrush = dark ? DarkSelection : Brushes.LightSteelBlue;
 
-        if (box.PaperStyle == null)
-        {
-            box.PaperStyle = new Style(x => x.OfType<ItemsControl>().Name("DocIC").Descendant().Is<TextBlock>());
-            box.Styles.Add(box.PaperStyle);
-        }
-        box.PaperStyle.Setters.Clear();
+        // A new style each time: changing the setter of a style that's already applied doesn't reach the paragraphs
+        // (list bullets kept their old colour).
+        if (box.PaperStyle != null) box.Styles.Remove(box.PaperStyle);
+        box.PaperStyle = new Style(x => x.OfType<ItemsControl>().Name("DocIC").Descendant().Is<TextBlock>());
         box.PaperStyle.Setters.Add(new Setter(TextBlock.ForegroundProperty, text));
+        box.Styles.Add(box.PaperStyle);
     }
 
     internal static IBrush DarkText => DarkTextBrush;

@@ -378,6 +378,17 @@ public partial class MainWindow
             box.SelectRange(0, 5);
             Expect("dark page can be turned off", !box.DarkPage && box.Background is ISolidColorBrush wb && wb.Color == Colors.White
                 && box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t6 && t6.Color == Colors.Black);
+            // Bullets in a tab opened before the switch follow the page too.
+            S.DarkPageInDarkMode = true; SettingsService.Commit();
+            await Settle();
+            box.SelectRange(0, 0);
+            ToggleList("bullet");
+            await Settle(200);
+            var marker = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(box).OfType<TextBlock>()
+                .FirstOrDefault(t => t.Text == AvRichTextBox.RichTextBox.Bullet && t.IsEffectivelyVisible);
+            Expect("bullets show light on the dark page", marker?.Foreground is ISolidColorBrush mb && mb.Color == AvRichTextBox.PaperSurface.DarkPageText,
+                marker == null ? "no bullet found" : $"{marker.Foreground}");
+            Shot("dark-page-bullets");
             S.DarkPageInDarkMode = true; S.Theme = ThemeMode.Light; SettingsService.Commit();
             await Settle();
             Expect("light mode: white page", !box.DarkPage);
