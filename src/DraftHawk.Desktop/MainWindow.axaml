@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DraftHawk.Desktop.MainWindow"
+        Title="DraftHawk"
+        Width="1180" Height="800" MinWidth="720" MinHeight="460"
+        Icon="avares://DraftHawk/Assets/drafthawk-256.png">
+    <Grid x:Name="OuterGrid" ColumnDefinitions="Auto,*">
+        <!-- Hawkline sidebar (only in the Hawkline interface) -->
+        <Border x:Name="HawkSidebar" Grid.Column="0" Width="232" IsVisible="False" Background="{DynamicResource HawkSidebar}"/>
+
+        <Grid x:Name="RootGrid" Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto">
+            <!-- 0: ribbon tab row / classic menu bar / Hawkline header -->
+            <Border x:Name="ChromeHost" Grid.Row="0"/>
+            <!-- 1: ribbon / classic toolbars / Hawkline toolbar -->
+            <Border x:Name="ToolbarHost" Grid.Row="1"/>
+            <!-- 2: document tabs -->
+            <Border x:Name="DocTabsHost" Grid.Row="2" Margin="8,0,8,4"/>
+            <!-- 3: find bar -->
+            <Border x:Name="FindHost" Grid.Row="3" IsVisible="False"/>
+            <!-- 4: info bar (update available, recovered files…) -->
+            <Border x:Name="InfoBar" Grid.Row="4" IsVisible="False" Margin="8,0,8,6" Padding="12,8" CornerRadius="8"
+                    Background="{DynamicResource AccentSoft}">
+                <DockPanel>
+                    <Button x:Name="InfoClose" DockPanel.Dock="Right" Classes="flat tool" Width="28" Height="28"/>
+                    <Button x:Name="InfoAction" DockPanel.Dock="Right" Margin="12,0,6,0" IsVisible="False"/>
+                    <TextBlock x:Name="InfoText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+            <!-- 5: the page -->
+            <Border x:Name="CanvasHost" Grid.Row="5" Background="{DynamicResource CanvasBg}" ClipToBounds="True">
+                <Border x:Name="PageFrame" HorizontalAlignment="Center" Margin="0,16,0,0" Width="816"
+                        Background="White" BoxShadow="0 3 14 0 #30000000" CornerRadius="2,2,0,0">
+                    <ContentControl x:Name="PageHost"/>
+                </Border>
+            </Border>
+            <!-- 6: status bar -->
+            <Border x:Name="StatusBar" Grid.Row="6" Background="{DynamicResource StatusBg}" BorderBrush="{DynamicResource Divider}"
+                    BorderThickness="0,1,0,0" Padding="12,0" Height="30">
+                <DockPanel>
+                    <StackPanel x:Name="ZoomPanel" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock x:Name="ZoomLabel" Text="100%" VerticalAlignment="Center" Width="40" TextAlignment="Right" Classes="secondary"/>
+                        <Button x:Name="ZoomOutBtn" Classes="flat" Width="24" Height="22" Padding="0"/>
+                        <Slider x:Name="ZoomSlider" Width="120" Minimum="25" Maximum="300" Value="100" VerticalAlignment="Center"
+                                Margin="0,-10,0,-10"/>
+                        <Button x:Name="ZoomInBtn" Classes="flat" Width="24" Height="22" Padding="0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
+                        <TextBlock x:Name="WordInfo" Text="0 words" Classes="secondary"/>
+                        <TextBlock x:Name="CharInfo" Text="0 characters" Classes="secondary"/>
+                        <TextBlock x:Name="FormatInfo" Text="Rich Text" Classes="secondary"/>
+                        <TextBlock x:Name="SavedInfo" Text="" Classes="secondary"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

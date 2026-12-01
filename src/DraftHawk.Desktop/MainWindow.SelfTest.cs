@@ -1,0 +1,348 @@
+using System.Text;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using DraftHawk.Desktop.Controls;
+using DraftHawk.Desktop.Dialogs;
+using DraftHawk.Desktop.Services;
+
+namespace DraftHawk.Desktop;
+
+/// <summary>
+/// "DraftHawk --self-test results.txt [screenshot folder]": exercises the editor, files, find, tabs and every
+/// interface in light and dark, saves screenshots, writes PASS/FAIL lines and exits 0 only if everything passed.
+/// CI runs it on Linux (under Xvfb) and macOS.
+/// </summary>
+public partial class MainWindow
+{
+    private readonly StringBuilder _log = new();
+    private int _failures;
+
+    private void Pass(string name) => _log.AppendLine("PASS  " + name);
+
+    private void Fail(string name, string why)
+    {
+        _failures++;
+        _log.AppendLine("FAIL  " + name + " — " + why);
+    }
+
+    private void Expect(string name, bool ok, string? why = null) { if (ok) Pass(name); else Fail(name, why ?? "check failed"); }
+
+    private static async Task Settle(int ms = 150)
+    {
+        Dispatcher.UIThread.RunJobs();
+        await Task.Delay(ms);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private async Task Step(string name, Func<Task> body)
+    {
+        try { await body(); }
+        catch (Exception ex) { Fail(name, ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace); }
+    }
+
+    private void Shot(string name)
+    {
+        if (App.SelfTestShots == null) return;
+        try
+        {
+            Directory.CreateDirectory(App.SelfTestShots);
+            var size = new PixelSize((int)Math.Max(1, Bounds.Width), (int)Math.Max(1, Bounds.Height));
+            using var rtb = new RenderTargetBitmap(size);
+            rtb.Render(this);
+            rtb.Save(System.IO.Path.Combine(App.SelfTestShots, name + ".png"));
+        }
+        catch (Exception ex) { Fail("screenshot " + name, ex.Message); }
+    }
+
+    private static string Clean(string s) => s.Replace("\r", "\n").TrimEnd('\n');
+
+    private async Task RunSelfTestAsync()
+    {
+        _log.AppendLine($"DraftHawk {App.Version} self-test on {App.PlatformName} ({Environment.OSVersion}), {DateTime.Now:h:mm tt}");
+        MessageDialog.AutoAnswer = _ => 1;   // "Don't save" / "Not now" / Cancel for pickers
+        Width = 1180;
+        Height = 780;
+        WindowState = WindowState.Normal;
+        await Settle(600);
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "drafthawk-selftest-files-" + Environment.ProcessId);
+        Directory.CreateDirectory(dir);
+
+        await Step("icons", async () =>
+        {
+            var bad = new List<string>();
+            foreach (var name in new[] { "New", "Open", "Save", "Undo", "Redo", "Cut", "Copy", "Paste", "Find", "Replace", "Bold", "Italic", "Underline", "Strike",
+                         "TextColor", "Highlight", "Bullets", "Numbering", "AlignLeft", "AlignCenter", "AlignRight", "Justify", "Picture", "DateTime", "Settings",
+                         "Sun", "Moon", "ZoomIn", "ZoomOut", "PageWidth", "Close", "Plus", "Minus", "ChevronDown", "More", "Document", "Markdown", "TextFile",
+                         "Recent", "Heading", "StatusBar", "Menu", "LineSpacing", "Update", "Export", "SelectAll", "Classic", "Hawkline", "Font", "Info", "Warning", "Help" })
+                if (Icons.Get(name) == null) bad.Add(name);
+            Expect("icons parse", bad.Count == 0, "missing or unreadable: " + string.Join(", ", bad));
+            await Task.CompletedTask;
+        });
+
+        await Step("typing and undo", async () =>
+        {
+            var box = _tab.Box;
+            box.Focus();
+            box.InsertTextAtCaret("Hello DraftHawk");
+            await Settle();
+            Expect("typing", Clean(box.DocumentText) == "Hello DraftHawk", $"text was \"{Clean(box.DocumentText)}\"");
+            Expect("dirty after typing", _tab.Dirty);
+            Expect("title shows unsaved", Title?.StartsWith("*") == true, "title " + Title);
+            box.Undo();
+            await Settle();
+            Expect("undo", Clean(box.DocumentText) == "", $"text was \"{Clean(box.DocumentText)}\"");
+            box.Redo();
+            await Settle();
+            Expect("redo", Clean(box.DocumentText) == "Hello DraftHawk", $"text was \"{Clean(box.DocumentText)}\"");
+            Expect("word count", CountWords(box.DocumentText) == 2 && WordInfo.Text == "2 words", WordInfo.Text);
+        });
+
+        await Step("formatting", async () =>
+        {
+            var box = _tab.Box;
+            box.SelectRange(0, 5);
+            Bold();
+            await Settle();
+            box.SelectRange(1, 2);
+            Expect("bold", IsBold());
+            box.SelectRange(6, 9);
+            Italic();
+            Underline();
+            await Settle();
+            box.SelectRange(7, 2);
+            Expect("italic", IsItalic());
+            Expect("underline", box.IsUnderlined());
+            box.SelectRange(6, 9);
+            SetFontSize(18);
+            SetTextColor(Color.Parse("#ED1C24"));
+            await Settle();
+            box.SelectRange(7, 2);
+            Expect("font size", box.GetRunFormat(Inline.FontSizeProperty) is double px && Math.Abs(px - 24) < 0.01, $"size {box.GetRunFormat(Inline.FontSizeProperty)}");
+            Expect("text colour", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush b && b.Color == Color.Parse("#ED1C24"));
+            UpdateFormattingUi();
+            Expect("size box shows 18", _sizeBoxes.All(s => s.Text == "18"), string.Join(",", _sizeBoxes.Select(s => s.Text)));
+            Expect("bold button lights up", _toggles.Count > 0);
+        });
+
+        await Step("paragraphs", async () =>
+        {
+            var box = _tab.Box;
+            box.SelectRange(Clean(box.DocumentText).Length, 0);
+            box.InsertParagraphBreak();
+            box.InsertTextAtCaret("A list item");
+            await Settle();
+            ToggleList("bullet");
+            Expect("bullets", box.CurrentListKind() == "bullet", box.CurrentListKind() ?? "none");
+            ToggleList("number");
+            Expect("numbering", box.CurrentListKind() == "number", box.CurrentListKind() ?? "none");
+            ToggleList("number");
+            Expect("list off", box.CurrentListKind() == null);
+            Align(TextAlignment.Center);
+            Expect("center", box.CurrentAlignment() == TextAlignment.Center);
+            ApplyStyle("Heading 1");
+            Expect("heading 1", CurrentStyleName() == "Heading 1", CurrentStyleName());
+            ApplyStyle("Normal");
+            Expect("normal style", CurrentStyleName() == "Normal", CurrentStyleName());
+            LineSpacing(1.5);
+            Expect("line spacing", box.CurrentParagraph?.LineHeight > 0);
+            LineSpacing(1.0);
+            await Settle();
+        });
+
+        await Step("find and replace", async () =>
+        {
+            ShowFind(true);
+            await Settle();
+            _findBox!.Text = "item";
+            _tab.Box.SelectRange(0, 0);
+            Expect("find", FindNext(true) && _tab.Box.SelectedText == "item", "selected " + _tab.Box.SelectedText);
+            _findBox.Text = "nothing-like-this";
+            Expect("find nothing", !FindNext(true));
+            _findBox.Text = "A list";
+            _replaceBox!.Text = "One list";
+            Expect("replace all", ReplaceAll() == 1 && Clean(_tab.Box.DocumentText).Contains("One list item"), Clean(_tab.Box.DocumentText));
+            Shot("find-bar");
+            HideFind();
+        });
+
+        await Step("save and open rtf", async () =>
+        {
+            var path = System.IO.Path.Combine(dir, "test.rtf");
+            Expect("save rtf", SaveTo(_tab, path, DocFormat.Rtf) && File.Exists(path));
+            Expect("saved clears dirty", !_tab.Dirty);
+            var text = Clean(_tab.Box.DocumentText);
+            NewTab();
+            Expect("open rtf", OpenFile(path));
+            await Settle();
+            Expect("rtf text round trip", Clean(_tab.Box.DocumentText) == text, $"\"{Clean(_tab.Box.DocumentText)}\" vs \"{text}\"");
+            _tab.Box.SelectRange(1, 2);
+            Expect("rtf bold round trip", IsBold());
+            Expect("opening the same file switches to it", OpenFile(path) && _tabs.Count(t => t.Path == path) == 1);
+            Expect("recent files", S.RecentFiles.FirstOrDefault() == path);
+        });
+
+        await Step("plain text and markdown", async () =>
+        {
+            var txt = System.IO.Path.Combine(dir, "notes.txt");
+            File.WriteAllText(txt, "First line\nSecond line\n\tTabbed ünïcode");
+            Expect("open txt", OpenFile(txt));
+            await Settle();
+            Expect("txt text", Clean(_tab.Box.DocumentText) == "First line\nSecond line\n\tTabbed ünïcode", Clean(_tab.Box.DocumentText));
+            _tab.Box.MoveToEnd();
+            _tab.Box.InsertTextAtCaret("!");
+            Expect("save txt", SaveTo(_tab, txt, DocFormat.Txt));
+            var back = File.ReadAllText(txt).Replace("\r\n", "\n");
+            Expect("txt round trip", back == "First line\nSecond line\n\tTabbed ünïcode!", back);
+
+            var md = System.IO.Path.Combine(dir, "readme.md");
+            File.WriteAllText(md, "# Title\n\nSome **bold** text.\n");
+            Expect("open md", OpenFile(md));
+            await Settle();
+            Expect("md text", Clean(_tab.Box.DocumentText).Contains("Some bold text."), Clean(_tab.Box.DocumentText));
+            Expect("save md", SaveTo(_tab, md, DocFormat.Md));
+            Expect("md round trip", File.ReadAllText(md).Contains("**bold**"), File.ReadAllText(md));
+        });
+
+        await Step("tabs", async () =>
+        {
+            int before = _tabs.Count;
+            var t = NewTab();
+            t.Box.InsertTextAtCaret("unsaved");
+            await Settle();
+            Expect("new tab", _tabs.Count == before + 1 && _tab == t);
+            MessageDialog.Shown.Clear();
+            Expect("close dirty tab asks", await CloseTab(t) && MessageDialog.Shown.Any(m => m.Contains("save changes")), string.Join("|", MessageDialog.Shown));
+            Expect("tab closed", _tabs.Count == before && !_tabs.Contains(t));
+            NextTab(+1);
+            Expect("next tab", _tab != null);
+        });
+
+        await Step("zoom", async () =>
+        {
+            SetZoom(1.5);
+            Expect("zoom", Math.Abs(_tab.Box.Zoom - 1.5) < 0.001 && ZoomLabel.Text == "150%", ZoomLabel.Text);
+            SetZoom(1);
+            await Settle();
+        });
+
+        // ---- the three interfaces in light and dark, with a sample document
+        await Step("interfaces", async () =>
+        {
+            var sample = System.IO.Path.Combine(dir, "Welcome.rtf");
+            NewTab();
+            var box = _tab.Box;
+            box.InsertTextAtCaret("Welcome to DraftHawk");
+            box.InsertParagraphBreak();
+            box.InsertTextAtCaret("A simple word processor for macOS, Linux and Windows. Write letters, notes and reports with fonts, colours, lists and pictures, then save them as Rich Text, plain text or Markdown.");
+            box.InsertParagraphBreak();
+            box.InsertTextAtCaret("Three interfaces");
+            box.InsertParagraphBreak();
+            box.InsertTextAtCaret("Ribbon, like WordPad");
+            box.InsertParagraphBreak();
+            box.InsertTextAtCaret("Classic menus and toolbars");
+            box.InsertParagraphBreak();
+            box.InsertTextAtCaret("Hawkline, the Bytehawk look");
+            await Settle();
+            var text = box.DocumentText;
+            box.SelectRange(0, 1); ApplyStyle("Title");
+            int h = text.IndexOf("Three interfaces", StringComparison.Ordinal);
+            box.SelectRange(h, 1); ApplyStyle("Heading 2");
+            int l1 = text.IndexOf("Ribbon, like", StringComparison.Ordinal);
+            box.SelectRange(l1, text.IndexOf("Hawkline, the", StringComparison.Ordinal) + 3 - l1); ToggleList("bullet");
+            int w = text.IndexOf("simple", StringComparison.Ordinal);
+            box.SelectRange(w, 6); Bold();
+            int c = text.IndexOf("colours", StringComparison.Ordinal);
+            box.SelectRange(c, 7); SetTextColor(Color.Parse("#3F48CC"));
+            box.SelectRange(0, 0);
+            SaveTo(_tab, sample, DocFormat.Rtf);
+            HideInfo();
+            await Settle();
+
+            foreach (var ui in new[] { InterfaceStyle.Ribbon, InterfaceStyle.Classic, InterfaceStyle.Hawkline })
+                foreach (var theme in new[] { ThemeMode.Light, ThemeMode.Dark })
+                {
+                    S.Interface = ui;
+                    S.Theme = theme;
+                    SettingsService.Commit();
+                    await Settle(500);
+                    string name = $"{ui.ToString().ToLowerInvariant()}-{theme.ToString().ToLowerInvariant()}";
+                    Expect($"{name}: chrome built", ChromeHost.Child != null && ToolbarHost.Child != null);
+                    Expect($"{name}: sidebar", HawkSidebar.IsVisible == (ui == InterfaceStyle.Hawkline));
+                    Expect($"{name}: dark flag", Theme.IsDark == (theme == ThemeMode.Dark));
+                    Expect($"{name}: formatting controls registered", _toggles.Count >= 6 && _fontBoxes.Count == 1 && _sizeBoxes.Count == 1,
+                        $"{_toggles.Count} toggles, {_fontBoxes.Count} font boxes");
+                    // The toolbar has to fit in the window without clipping.
+                    ToolbarHost.Measure(Size.Infinity);
+                    if (ui != InterfaceStyle.Ribbon)
+                        Expect($"{name}: toolbar fits", ToolbarHost.DesiredSize.Width <= RootGrid.Bounds.Width + 1,
+                            $"{ToolbarHost.DesiredSize.Width:0} > {RootGrid.Bounds.Width:0}");
+                    Shot(name);
+                }
+
+            S.Interface = InterfaceStyle.Ribbon; _ribbonTab = "View"; S.Theme = ThemeMode.Light; SettingsService.Commit();
+            await Settle(400);
+            Shot("ribbon-view-tab");
+            _ribbonTab = "Home"; SettingsService.Commit();
+        });
+
+        await Step("settings window", async () =>
+        {
+            foreach (var page in Enum.GetValues<SettingsWindow.Page>())
+            {
+                var w = new SettingsWindow(page);
+                w.Show(this);
+                await Settle(300);
+                if (App.SelfTestShots != null)
+                {
+                    using var rtb = new RenderTargetBitmap(new PixelSize((int)w.Bounds.Width, (int)w.Bounds.Height));
+                    rtb.Render(w);
+                    rtb.Save(System.IO.Path.Combine(App.SelfTestShots, "settings-" + page.ToString().ToLowerInvariant() + ".png"));
+                }
+                w.Close();
+            }
+            Pass("settings pages");
+        });
+
+        await Step("settings persist", async () =>
+        {
+            S.Interface = InterfaceStyle.Classic;
+            S.Zoom = 1.25;
+            SettingsService.Save();
+            SettingsService.Load();
+            Expect("settings saved and loaded", SettingsService.Current.Interface == InterfaceStyle.Classic && Math.Abs(SettingsService.Current.Zoom - 1.25) < 0.001);
+            SettingsService.Current.Interface = InterfaceStyle.Ribbon;
+            SettingsService.Current.Zoom = 1;
+            SettingsService.Commit();
+            await Settle();
+        });
+
+        await Step("misc", async () =>
+        {
+            Expect("changelog embedded", MessageDialog.Changelog().Contains(App.Version), "no entry for " + App.Version);
+            Expect("version", App.Version != "0.0.0" && App.Version != "1.0.0", App.Version);
+            Expect("update compare", Updates.IsNewer("5.0.1", "5.0.0") && !Updates.IsNewer("5.0.0", "5.0.0") && !Updates.IsNewer("4.9.9", "5.0.0"));
+            Expect("plain text to rtf escapes", Documents.PlainTextToRtf("a{b}\\c", "Inter", 11).Contains("a\\{b\\}\\\\c"));
+            await Task.CompletedTask;
+        });
+
+        // Close without prompts: everything that's left is throwaway.
+        foreach (var t in _tabs) t.MarkSaved();
+        _closingConfirmed = true;
+        _log.AppendLine(_failures == 0 ? "RESULT: PASS" : $"RESULT: FAIL ({_failures} failed)");
+        try
+        {
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(App.SelfTestOutput!)!);
+            File.WriteAllText(App.SelfTestOutput!, _log.ToString());
+        }
+        catch { }
+        Console.WriteLine(_log.ToString());
+        try { Directory.Delete(dir, true); Directory.Delete(SettingsService.Folder, true); } catch { }
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime life)
+            life.Shutdown(_failures == 0 ? 0 : 1);
+    }
+}

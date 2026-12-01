@@ -5,6 +5,8 @@ name: Build, test and release
 # - Push to main with a <Version> in the .csproj that has no release yet (or push a tag like v1.0.1):
 #   the same, then publish GitHub Release v<version> with the Setup .exe and the portable zip.
 #   The Bytehawk Studio Launcher reads this repo's latest release to install and update DraftHawk.
+# - The macOS and Linux app (src/DraftHawk.Desktop, Avalonia) is built and self-tested on every push too, and
+#   its .dmg/.zip/.AppImage/.tar.gz are added to the same release: one version number for all three systems.
 on:
   push:
     branches: ['**']
@@ -19,6 +21,9 @@ jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 40
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      release: ${{ steps.ver.outputs.release }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -197,7 +202,7 @@ jobs:
           $section = @()
           for ($i = $start + 1; $i -lt $lines.Count -and $lines[$i] -notmatch '^## '; $i++) { $section += $lines[$i] }
           $notes = @(
-            "DraftHawk $v, a modern rich text word processor for Windows 10/11 (x64), by Bytehawk Studio.", '',
+            "DraftHawk $v, a simple rich text word processor by Bytehawk Studio for Windows 10/11 (x64), macOS and Linux.", '',
             "## What's new", ($section -join "`n").Trim(), '',
             '## Downloads',
             "- **DraftHawk-$v-Setup.exe**: installer. Installs to Program Files with a Start Menu shortcut, an optional desktop shortcut, optional .rtf/.txt file types and an uninstaller. Choose ""Install for me only"" on the first page if you don't have administrator rights.",
@@ -232,3 +237,147 @@ jobs:
             dist/DraftHawk-*-win-x64.zip
             dist/Draftly-*-Setup.exe
             dist/Draftly-*-win-x64.zip
+
+  # ------------------------------------------------------------------ macOS and Linux (Avalonia)
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Same version as the Windows app
+        id: v
+        run: |
+          w=$(grep -oP '(?<=<Version>)[^<]+' src/DraftHawk/DraftHawk.csproj | head -1)
+          d=$(grep -oP '(?<=<Version>)[^<]+' src/DraftHawk.Desktop/DraftHawk.Desktop.csproj | head -1)
+          echo "Windows $w, macOS/Linux $d"
+          [ "$w" = "$d" ] || { echo "::error::src/DraftHawk.Desktop has version $d but the Windows app has $w. Keep them the same."; exit 1; }
+          grep -q "^## $d " CHANGELOG-desktop.md || { echo "::error::CHANGELOG-desktop.md has no '## $d' section."; exit 1; }
+          echo "version=$d" >> "$GITHUB_OUTPUT"
+      - name: Build (AppImage + tar.gz)
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          packaging/desktop/build-linux.sh ${{ steps.v.outputs.version }} linux-x64 2>&1 | tee logs/build-linux.log
+      - name: Self-test (under Xvfb, with screenshots)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libice6 libsm6 libfontconfig1 fonts-noto-core >/dev/null
+          mkdir -p screenshots-desktop
+          xvfb-run -a -s "-screen 0 1600x1000x24" timeout 600 dist-desktop/publish-linux-x64/DraftHawk --self-test "$PWD/logs/selftest-linux.txt" "$PWD/screenshots-desktop/linux" || code=$?
+          cat logs/selftest-linux.txt || echo "(no self-test results)"
+          exit ${code:-0}
+      - name: AppImage starts
+        run: |
+          f=$(ls dist-desktop/*.AppImage | head -1); chmod +x "$f"
+          "$f" --appimage-extract-and-run --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist-desktop/*.AppImage
+            dist-desktop/*.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-logs-linux
+          path: |
+            logs/
+            screenshots-desktop/
+
+  macos:
+    runs-on: macos-latest   # Apple Silicon
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (Apple Silicon + Intel)
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          V=$(grep -oE '<Version>[^<]+' src/DraftHawk.Desktop/DraftHawk.Desktop.csproj | head -1 | sed 's/<Version>//')
+          packaging/desktop/build-mac.sh "$V" osx-arm64 2>&1 | tee logs/build-mac-arm64.log
+          packaging/desktop/build-mac.sh "$V" osx-x64 2>&1 | tee logs/build-mac-x64.log
+      - name: Self-test (with screenshots)
+        run: |
+          mkdir -p screenshots-desktop
+          "dist-desktop/osx-arm64/DraftHawk.app/Contents/MacOS/DraftHawk" --self-test "$PWD/logs/selftest-macos.txt" "$PWD/screenshots-desktop/macos" || code=$?
+          cat logs/selftest-macos.txt || echo "(no self-test results)"
+          exit ${code:-0}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            dist-desktop/*.zip
+            dist-desktop/*.dmg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-logs-macos
+          path: |
+            logs/
+            screenshots-desktop/
+
+  # Self-test results and screenshots on the ci-screenshots-desktop branch (feature branches, for review).
+  desktop-logs:
+    needs: [linux, macos]
+    if: always() && startsWith(github.ref, 'refs/heads/feature/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-logs-*
+          path: ci
+      - run: |
+          cd ci
+          echo "commit=${{ github.sha }} linux=${{ needs.linux.result }} macos=${{ needs.macos.result }} run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > status.txt
+          git init -q -b ci-screenshots-desktop
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Desktop CI from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots-desktop
+
+  # Adds the macOS and Linux downloads to the release the Windows job just published.
+  desktop-release:
+    needs: [build, linux, macos]
+    if: needs.build.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          pattern: '{macos,linux}'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ needs.build.outputs.version }}
+          ls -la out/*
+          gh release upload "v$V" out/macos/*.dmg out/macos/*.zip out/linux/*.AppImage out/linux/*.tar.gz --clobber
+          # Title: "DraftHawk 5.0.0 — the Hawkline version" when the changelog heading has a subtitle
+          sub=$(grep -m1 "^## $V " CHANGELOG.md | sed -n 's/.* — //p')
+          [ -n "$sub" ] && gh release edit "v$V" --title "DraftHawk $V — $sub"
+          gh release view "v$V" --json body -q .body > notes.md
+          cat >> notes.md <<EOF
+
+          ## macOS and Linux
+          The same DraftHawk, with the same three interfaces (Hawkline, Ribbon and Classic), for Mac and Linux.
+
+          **macOS** (macOS 11 or later)
+          - **DraftHawk-$V-macOS-arm64.dmg**: Apple Silicon Macs (M1 and later).
+          - **DraftHawk-$V-macOS-x64.dmg**: Intel Macs.
+          - Open the .dmg and drag DraftHawk into Applications. It isn't notarized by Apple yet, so the first time you open it, go to System Settings › Privacy & Security and click **Open Anyway** (on older macOS: right-click the app and choose Open). You only need to do this once.
+          - The .zip files are the same app, for the Bytehawk Studio Launcher.
+
+          **Linux** (x64)
+          - **DraftHawk-$V-linux-x64.AppImage**: make it executable (\`chmod +x\`) and run it. Works on most distributions.
+          - **DraftHawk-$V-linux-x64.tar.gz**: unpack anywhere and run \`DraftHawk\`. Run \`install-menu-entry.sh\` to add it to your applications menu.
+
+          What's in the Mac and Linux version: [CHANGELOG-desktop.md](https://github.com/adamglassner/draftly/blob/main/CHANGELOG-desktop.md)
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release edit "v$V" --notes-file notes.md

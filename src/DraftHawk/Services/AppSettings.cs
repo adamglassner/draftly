@@ -16,8 +16,8 @@ public sealed class AppSettings
 {
     // ---- Appearance ----
     public ThemeMode Theme { get; set; } = ThemeMode.System;
-    /// <summary>Ribbon (Home/View tabs) or Classic (menu bar + toolbars).</summary>
-    public InterfaceStyle Interface { get; set; } = InterfaceStyle.Ribbon;
+    /// <summary>Hawkline (the Bytehawk sidebar, the default since 5.0), Ribbon (Home/View tabs) or Classic (menu bar + toolbars).</summary>
+    public InterfaceStyle Interface { get; set; } = InterfaceStyle.Hawkline;
     public string Accent { get; set; } = "Indigo";
     public bool DarkPageInDarkMode { get; set; } = true;
     public bool ShowRibbonLabels { get; set; } = true;

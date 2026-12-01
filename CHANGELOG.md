@@ -2,6 +2,15 @@
 
 All notable changes to Draftly. Newest first.
 
+## 5.0.0 - 2026-11-30 — the Hawkline version
+
+### Added
+- **DraftHawk for macOS and Linux.** The same app, with the same three interfaces, colours and settings, now runs on Macs (Apple Silicon and Intel) and on Linux. The downloads are in the same release as the Windows version, and all three share one version number from now on. See CHANGELOG-desktop.md for what's in the Mac and Linux version.
+
+### Changed
+- **Hawkline is now the default interface** for new installs. If you already use DraftHawk, your choice of Ribbon, Classic or Hawkline stays as it is; you can switch any time in Settings › Appearance or View › Interface.
+- The version number jumps from 1.5.1 to 5.0.0 for this release.
+
 ## 1.5.1 - 2026-11-29
 
 ### Fixed

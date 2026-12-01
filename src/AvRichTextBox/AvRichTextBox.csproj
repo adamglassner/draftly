@@ -1,0 +1,143 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+
+	  <TargetFramework>net10.0</TargetFramework>
+	  <Nullable>enable</Nullable>
+	  <LangVersion>latest</LangVersion>
+
+	  <!--Nuget-->
+	  <Authors>Simplectoplasm</Authors>
+	  <Company>---</Company>
+	  <Product>AvRichTextBox</Product>
+	  <PackageId>Simplecto.Avalonia.RichTextBox</PackageId>
+	  <ImplicitUsings>enable</ImplicitUsings>
+	  
+	  <Description>A RichTextBox control to be used in Avalonia</Description>
+	  <PackageTags>Avalonia;UserControl;RichTextBox</PackageTags>
+	  <Title>A RichTextBox control for Avalonia</Title>
+	  
+	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
+	  
+	  <RepositoryUrl>https://github.com/cuikp/AvRichTextBox</RepositoryUrl>
+	  <RepositoryType>git</RepositoryType>
+	  <PackageReleaseNotes>ver 1.11.5
+RtfDomParserAv code directly incorporated into package (no .dll dependency), with attribution to original</PackageReleaseNotes>
+      
+     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+	  <IsPackable>false</IsPackable>
+	  <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+	  <NoWarn>$(NoWarn);CS1591;CS8618;CS8602;CS8600;CS8604;CS0168;CS0219</NoWarn>
+	  
+	  <Version>1.11.5</Version>
+	  <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+	  <AssemblyVersion>1.0.0.0</AssemblyVersion>
+	  
+	  
+  </PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' != 'Release'">
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+	</PropertyGroup>
+
+
+	<PropertyGroup>
+		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+	</PropertyGroup>
+
+	<ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+	<ItemGroup>
+	  <AvaloniaResource Remove="Assets\PublicUndos.docx" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Undo_Redo\EditUndos\UserEditUndos\XXX_User_TextChangedUndo.cs" />
+	</ItemGroup>
+
+  
+  <ItemGroup>
+    <None Remove="SaveAndLoadFormats\Xaml\XamlPackageData\.rels" />
+    <None Remove="SaveAndLoadFormats\Xaml\XamlPackageData\[Content_Types].xml" />
+  </ItemGroup>
+
+  
+  <ItemGroup>
+    <AvaloniaResource Include="SaveAndLoadFormats\Xaml\XamlPackageData\.rels" />
+    <AvaloniaResource Include="SaveAndLoadFormats\Xaml\XamlPackageData\[Content_Types].xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="12.0.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.3" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <!-- Instead of the deprecated Avalonia.ReactiveUI package (Avalonia 11 only): this control uses just the
+         reactive collections of DynamicData and Rx (System.Reactive.Linq), not the ReactiveUI binding itself.
+         The versions match what Avalonia.ReactiveUI 11.3.8 resolved transitively. -->
+    <PackageReference Include="DynamicData" Version="8.4.1" />
+    <PackageReference Include="System.Reactive" Version="6.0.1" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.0" />
+    <PackageReference Include="Markdig" Version="1.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AvRichTextBox.Tests" />
+    <!-- DraftHawk (macOS/Linux) uses the editing functions directly. -->
+    <InternalsVisibleTo Include="DraftHawk" />
+  </ItemGroup>
+
+	
+	<ItemGroup>
+    <Compile Update="FlowDocument\FlowDocument_SelectionGetNextPos.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="RichTextBox\RichTextBoxInputClient.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="RichTextBox\RichTextBox_SelectionChanged.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="RichTextBox\RichTextBox_PointerEvents.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="SaveAndLoadFormats\Xaml\FlowDocFromXamlString.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="SaveAndLoadFormats\Xaml\XamlStringFromFlowDoc.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="FlowDocument\FlowDocument_LoadSave.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="VisualHelper.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="RichTextBox\RichTextBox_KeyDown.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="FlowDocument\FlowDocument_SelectionExtend.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="RichTextBox\RichTextBox.axaml.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Avalonia" />
+    <Using Include="Avalonia.Input" />
+    <Using Include="AvRichTextBox.StaticProperties">
+      <Static>True</Static>
+    </Using>
+    <Using Include="System.Diagnostics" />
+  </ItemGroup>
+
+
+
+</Project>

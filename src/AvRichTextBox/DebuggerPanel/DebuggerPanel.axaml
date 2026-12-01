@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:resources="using:System.Resources"
+			 mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="450"
+			 xmlns:local="using:AvRichTextBox" 
+			 x:Class="AvRichTextBox.DebuggerPanel">
+
+	<UserControl.Resources>
+
+		<VisualBrush x:Key="TableInlineBrush" TileMode="Tile" DestinationRect="0,0,10,40" Stretch="None">
+			<VisualBrush.Visual>
+				<Canvas Width="10" Height="40">
+					<Line StartPoint="0,40" EndPoint="10,0" Stroke="Blue" StrokeThickness="3" Opacity="0.1"/>
+				</Canvas>
+			</VisualBrush.Visual>
+		</VisualBrush>
+
+	</UserControl.Resources>
+
+
+	<Border  BorderBrush="Gray" BorderThickness="1.5">
+	<DockPanel  >
+
+		<DockPanel DockPanel.Dock="Top" Background="Coral">
+
+			<Border DockPanel.Dock="Top" BorderBrush="Black" BorderThickness="0.8">
+				<DockPanel x:DataType="local:FlowDocument">
+					<DockPanel DockPanel.Dock="Left">
+						
+						<DockPanel DockPanel.Dock="Top">
+							<TextBlock DockPanel.Dock="Left" Width="150" x:Name="SelStartTB"  Background="LightGray" />
+							<TextBlock x:Name="BiasForwardStartTB"  Background="LightGray" />
+						</DockPanel>
+						
+						<DockPanel>
+							<TextBlock DockPanel.Dock="Left" Width="150" x:Name="SelEndTB" Background="LightGray"/>
+							<TextBlock x:Name="BiasForwardEndTB" Background="LightGray" />
+						</DockPanel>
+						
+						
+					</DockPanel>
+				</DockPanel>
+			</Border>
+		</DockPanel>
+
+		<Grid Margin="10, 1, 5, 1" ColumnDefinitions="50* 15* 10* 10*" HorizontalAlignment="Stretch" ShowGridLines="True" DockPanel.Dock="Top">
+
+			<TextBlock Grid.Column="0" Text="Text" TextAlignment="Center" />
+			<TextBlock  Grid.Column="1" Text="PosInPar" TextAlignment="Center" />
+			<TextBlock  Grid.Column="2" Text="Len" TextAlignment="Center" />
+			<TextBlock  Grid.Column="3" Text="Inl_Id" TextAlignment="Center" />
+		</Grid>
+
+		<ListBox x:Name="ParagraphsLB"  DockPanel.Dock="Top" Background="Wheat" BorderBrush="Black" BorderThickness="1" Padding="0" >
+			<ListBox.ItemTemplate>
+				<DataTemplate x:DataType="local:Paragraph">
+					<DockPanel>
+						<DockPanel DockPanel.Dock="Top" Background="AliceBlue">
+							<TextBlock DockPanel.Dock="Left" Text="{Binding Inlines.Count, StringFormat='Inlines={0}'}"/>
+							<TextBlock Margin="20, 0, 0, 0" Text="{Binding StartInDoc, StringFormat='ParStartIdxInDoc={0}'}" ToolTip.Tip="{Binding ParToolTip}" />
+							<TextBlock Margin="10, 0, 0, 0" Text="{Binding GetID, StringFormat='BlockID={0}'}" />
+						</DockPanel>
+
+
+						<ItemsControl x:Name="InlinesIC" ItemsSource="{Binding Inlines}" Margin="-5, 2, -5, 20"  BorderBrush="DarkBlue" BorderThickness="0.7" >
+							<ItemsControl.ItemTemplate>
+								<DataTemplate  x:CompileBindings="False">
+									<Border BorderBrush="Black" BorderThickness="{Binding InlineVP.InlineSelectedBorderThickness}" Background="{Binding InlineVP.BackBrush}">
+										<Grid ColumnDefinitions="50* 15* 10* 10*" HorizontalAlignment="Stretch" ShowGridLines="True" Margin="0" >
+											<Grid  Margin="3, 0" Grid.Column="0" >
+												<Border Background="{StaticResource TableInlineBrush}" IsVisible="{Binding InlineVP.IsTableCellInline}"/>
+												<TextBlock  Text="{Binding DisplayInlineText}" TextWrapping="Wrap" FontWeight="{Binding FontWeight, TargetNullValue=FontWeights.Normal}" FontStyle="{Binding FontStyle, TargetNullValue=FontStyles.Normal}" TextDecorations="{Binding TextDecorations}" ToolTip.Tip="{Binding InlineToolTip}" />
+											</Grid>
+											<TextBlock  Grid.Column="1" Text="{Binding TextPositionOfInlineInParagraph}" TextAlignment="Center" />
+											<TextBlock  Grid.Column="2" Text="{Binding InlineLength}" TextAlignment="Center" />
+											<TextBlock  Grid.Column="3" Text="{Binding Id}" TextAlignment="Center" />
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+
+					</DockPanel>
+
+				</DataTemplate>
+
+			</ListBox.ItemTemplate>
+
+		</ListBox>
+
+	</DockPanel>
+
+	</Border>
+
+</UserControl>

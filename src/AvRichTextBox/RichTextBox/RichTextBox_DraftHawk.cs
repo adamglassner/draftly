@@ -1,0 +1,166 @@
+using Avalonia;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+
+namespace AvRichTextBox;
+
+/// <summary>
+/// Added for DraftHawk: the commands its toolbars and menus call. Everything here uses the control's own
+/// editing functions, so typing, undo and saving keep working as before.
+/// </summary>
+public partial class RichTextBox
+{
+    // ---------------------------------------------------------------- clipboard and history
+
+    public void Copy() => CopyToClipboard();
+    public void Cut() { if (!IsReadOnly) CutToClipboard(); }
+    public void Paste(bool plainTextOnly = false) { if (!IsReadOnly) PasteFromClipboard(plainTextOnly); }
+    public void Undo() { if (!IsReadOnly) FlowDoc.Undo(); }
+    public void Redo() { if (!IsReadOnly) FlowDoc.Redo(); }
+    public bool CanUndo => FlowDoc.Undos.Count > 0;
+    public bool CanRedo => FlowDoc.Redos.Count > 0;
+    public void SelectAll() => FlowDoc.SelectAll();
+
+    /// <summary>Changes whenever the document is edited (and back when the edit is undone), for "unsaved changes".</summary>
+    public int ChangeStamp => HashCode.Combine(FlowDoc.Undos.Count, FlowDoc.Undos.Count > 0 ? FlowDoc.Undos[^1] : null);
+
+    /// <summary>Forgets the undo history (after opening a file).</summary>
+    public void ClearHistory() { FlowDoc.Undos.Clear(); FlowDoc.Redos.Clear(); }
+
+    // ---------------------------------------------------------------- character formatting
+
+    public void BoldCommand() => ToggleBold();
+    public void ItalicCommand() => ToggleItalics();
+    public void UnderlineCommand() => ToggleUnderlining();
+
+    /// <summary>Strikethrough on or off for the selection (or for what's typed next).</summary>
+    public void StrikethroughCommand() =>
+        FlowDoc.ApplyFormattingOrTypingFormat(Inline.TextDecorationsProperty, TextDecorationLocation.Strikethrough);   // toggles
+
+    public bool IsStrikethrough() => HasDecoration(TextDecorationLocation.Strikethrough);
+    public bool IsUnderlined() => HasDecoration(TextDecorationLocation.Underline);
+
+    private bool HasDecoration(TextDecorationLocation location) => FlowDoc.GetCaretFormat(Inline.TextDecorationsProperty) switch
+    {
+        TextDecorationCollection d => d.Any(x => x.Location == location),
+        TextDecorationLocation pending => pending == location,
+        _ => false,
+    };
+
+    /// <summary>Applies a run property (font, size, colour, highlight) to the selection, or to what's typed next.</summary>
+    public void ApplyRunFormat(AvaloniaProperty property, object value) => FlowDoc.ApplyFormattingOrTypingFormat(property, value);
+
+    /// <summary>The selection's (or caret's) value of a run property, or null when the selection is mixed.</summary>
+    public object? GetRunFormat(AvaloniaProperty property) => FlowDoc.GetCaretFormat(property);
+
+    // ---------------------------------------------------------------- paragraphs
+
+    public IReadOnlyList<Paragraph> SelectedParagraphs => FlowDoc.GetSelectedParagraphs;
+
+    public void SetAlignment(TextAlignment alignment)
+    {
+        foreach (var p in FlowDoc.GetSelectedParagraphs) p.TextAlignment = alignment;
+        FlowDoc.InvokeSelectionChanged();
+    }
+
+    /// <summary>Line spacing as a multiple (1, 1.15, 1.5, 2); 0 means single.</summary>
+    public void SetLineSpacing(double multiple)
+    {
+        foreach (var p in FlowDoc.GetSelectedParagraphs)
+        {
+            double size = p.Inlines.OfType<EditableRun>().FirstOrDefault() is { FontSize: > 0 } r ? r.FontSize : p.FontSize;
+            p.LineHeight = multiple <= 1.01 ? 0 : Math.Round(size * 1.2 * multiple, 1);
+        }
+    }
+
+    /// <summary>Sets the size and/or weight of every run in the selected paragraphs (paragraph styles such as headings).</summary>
+    public void ApplyParagraphLook(double? sizePx, bool? bold)
+    {
+        foreach (var p in FlowDoc.GetSelectedParagraphs)
+            foreach (var r in p.Inlines.OfType<EditableRun>())
+            {
+                if (sizePx is double size) r.FontSize = size;
+                if (bold is bool b) r.FontWeight = b ? FontWeight.Bold : FontWeight.Normal;
+            }
+        FlowDoc.UpdateCaret();
+        FlowDoc.InvokeSelectionChanged();
+    }
+
+    /// <summary>Size (in pixels) and weight of the first run of the caret's paragraph.</summary>
+    public (double Size, bool Bold) CurrentParagraphLook()
+    {
+        var r = FlowDoc.Selection.GetStartPar()?.Inlines.OfType<EditableRun>().FirstOrDefault(x => x.Text?.Length > 0)
+                ?? FlowDoc.Selection.GetStartPar()?.Inlines.OfType<EditableRun>().FirstOrDefault();
+        return r == null ? (0, false) : (r.FontSize, r.FontWeight >= FontWeight.SemiBold);
+    }
+
+    public const string Bullet = "•";
+
+    /// <summary>Bullets ("bullet"), numbering ("number") or no list (null) for the selected paragraphs.</summary>
+    public void SetList(string? kind)
+    {
+        var pars = FlowDoc.GetSelectedParagraphs;
+        int n = 1;
+        foreach (var p in pars)
+        {
+            if (kind == null)
+            {
+                p.ListMarker = "";
+                p.LeftIndent = 0;
+                p.FirstLineIndent = 0;
+            }
+            else
+            {
+                p.LeftIndent = 24;
+                p.FirstLineIndent = -18;
+                p.ListMarker = kind == "number" ? $"{n++}." : Bullet;
+            }
+        }
+        FlowDoc.InvokeSelectionChanged();
+    }
+
+    /// <summary>"bullet", "number" or null for the paragraph at the caret.</summary>
+    public string? CurrentListKind()
+    {
+        var p = FlowDoc.Selection.GetStartPar();
+        if (p is not { HasListMarker: true }) return null;
+        return p.ListMarker == Bullet ? "bullet" : "number";
+    }
+
+    public TextAlignment CurrentAlignment() => FlowDoc.Selection.GetStartPar()?.TextAlignment ?? TextAlignment.Left;
+
+    // ---------------------------------------------------------------- inserting and finding
+
+    public void InsertTextAtCaret(string text) { if (!IsReadOnly) FlowDoc.InsertText(text); }
+
+    /// <summary>Starts a new paragraph at the caret (as pressing Enter does).</summary>
+    public void InsertParagraphBreak() { if (!IsReadOnly) InsertParagraph(); }
+
+    /// <summary>Puts the caret at the end of the document.</summary>
+    public void MoveToEnd() => FlowDoc.MoveToDocEnd();
+
+    /// <summary>The paragraph the caret is in.</summary>
+    public Paragraph? CurrentParagraph => FlowDoc.Selection.GetStartPar();
+
+    public bool InsertImage(Bitmap bitmap) => !IsReadOnly && FlowDoc.InsertImagesAt(FlowDoc.Selection.Start, [bitmap]);
+
+    /// <summary>Selects text in the document and scrolls to it.</summary>
+    public void SelectRange(int start, int length)
+    {
+        FlowDoc.Select(start, length);
+        FlowDoc.ScrollFlowDocToCaret();
+    }
+
+    /// <summary>Replaces the selection's text, keeping the formatting where it starts.</summary>
+    public void ReplaceSelection(string text)
+    {
+        if (IsReadOnly) return;
+        FlowDoc.SetRangeToText(FlowDoc.Selection, text);
+    }
+
+    public string DocumentText => FlowDoc.Text;
+    public int SelectionStart => FlowDoc.Selection.Start;
+    public int SelectionLength => FlowDoc.Selection.Length;
+    public string SelectedText => FlowDoc.Selection.Text;
+}

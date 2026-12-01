@@ -9,7 +9,7 @@
 
 #define MyAppName "DraftHawk"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5.1"
+  #define MyAppVersion "5.0.0"
 #endif
 #define MyAppPublisher "Bytehawk Studio"
 #define MyAppExeName "DraftHawk.exe"
