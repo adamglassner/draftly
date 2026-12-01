@@ -61,6 +61,7 @@ public partial class MainWindow : Window
         CanvasHost.SizeChanged += (_, _) => UpdatePageWidth();
 
         AddHandler(KeyDownEvent, Window_KeyDown, RoutingStrategies.Tunnel);
+        SetUpMacMenuBar();
         Closing += MainWindow_Closing;
         SettingsService.Changed += ApplySettings;
 
@@ -328,7 +329,15 @@ public partial class MainWindow : Window
 
     // ================================================================== keyboard
 
-    private async void Window_KeyDown(object? sender, KeyEventArgs e)
+    private void Window_KeyDown(object? sender, KeyEventArgs e)
+    {
+        // A shortcut the Mac menu bar has just carried out mustn't run a second time here.
+        if (UsesMacMenuBar && (e.KeyModifiers & KeyModifiers.Meta) != 0 && MenuJustRan()) { e.Handled = true; return; }
+        Window_KeyDownCore(e);
+        if (e.Handled) NoteShortcut();
+    }
+
+    private async void Window_KeyDownCore(KeyEventArgs e)
     {
         var mods = e.KeyModifiers;
         bool primary = mods == Primary;

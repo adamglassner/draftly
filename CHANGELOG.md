@@ -2,6 +2,13 @@
 
 All notable changes to Draftly. Newest first.
 
+## 5.2.0 - 2026-12-01 — the Mac menu bar
+
+### Changed
+- On a Mac, DraftHawk's menus are now in the menu bar at the top of the screen. See CHANGELOG-desktop.md.
+
+Nothing changes in the Windows app in this release.
+
 ## 5.1.1 - 2026-12-01 — dark page on Mac and Linux
 
 ### Added

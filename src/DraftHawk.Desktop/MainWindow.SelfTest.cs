@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Documents;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -291,7 +292,7 @@ public partial class MainWindow
                     SettingsService.Commit();
                     await Settle(500);
                     string name = $"{ui.ToString().ToLowerInvariant()}-{theme.ToString().ToLowerInvariant()}";
-                    Expect($"{name}: chrome built", ChromeHost.Child != null && ToolbarHost.Child != null);
+                    Expect($"{name}: chrome built", (ChromeHost.Child != null || (UsesMacMenuBar && ui == InterfaceStyle.Classic)) && ToolbarHost.Child != null);
                     Expect($"{name}: sidebar", HawkSidebar.IsVisible == (ui == InterfaceStyle.Hawkline));
                     Expect($"{name}: dark flag", AppTheme.IsDark == (theme == ThemeMode.Dark));
                     Expect($"{name}: formatting controls registered", _toggles.Count >= 6 && _fontBoxes.Count == 1 && _sizeBoxes.Count == 1,
@@ -321,6 +322,51 @@ public partial class MainWindow
             await Settle(400);
             Shot("ribbon-view-tab");
             _ribbonTab = "Home"; SettingsService.Commit();
+        });
+
+        await Step("mac menu bar", async () =>
+        {
+            if (!UsesMacMenuBar) { _log.AppendLine("INFO  not a Mac: the menus stay in the window"); return; }
+            var bar = NativeMenu.GetMenu(this);
+            Expect("menus are in the Mac menu bar", bar != null && bar.Items.OfType<NativeMenuItem>().Select(i => i.Header).SequenceEqual(MacMenuTitles),
+                bar == null ? "no menu" : string.Join(", ", bar.Items.OfType<NativeMenuItem>().Select(i => i.Header)));
+            var app = Application.Current is { } a ? NativeMenu.GetMenu(a) : null;
+            var appItems = app?.Items.OfType<NativeMenuItem>().Select(i => i.Header).ToList() ?? new();
+            Expect("DraftHawk menu has About and Settings", appItems.Contains("About DraftHawk") && appItems.Contains("Settings…") && appItems.Contains("Check for Updates…"),
+                string.Join(", ", appItems));
+            var file = MacMenuItems("File").OfType<MenuItem>().Select(m => m.Header as string).ToList();
+            Expect("File menu", file.Contains("New") && file.Contains("Print…") && !file.Contains("Quit DraftHawk") && !file.Contains("Settings…"), string.Join(", ", file));
+            Expect("shortcuts show with ⌘", MacMenuItems("File").OfType<MenuItem>().First(m => (m.Header as string) == "Save").InputGesture?.KeyModifiers == KeyModifiers.Meta);
+
+            int before = _tabs.Count;
+            Expect("File › New from the menu bar", ClickMacMenuItem("File", "New") && _tabs.Count == before + 1);
+            await Settle();
+            _tab.Box.InsertTextAtCaret("Menu bar text");
+            Expect("Edit › Select All", ClickMacMenuItem("Edit", "Select all") && _tab.Box.SelectionLength > 5);
+            Expect("Format › Font › Bold", ClickMacMenuItem("Format", "Font", "Bold") && IsBold());
+            var window = MacMenuItems("Window").OfType<MenuItem>().Select(m => m.Header as string).ToList();
+            Expect("Window menu lists the documents", window.Contains("Minimize") && _tabs.All(t => window.Any(w => w!.StartsWith(t.Name))), string.Join(", ", window));
+
+            // Classic on a Mac has no menu row in the window.
+            var was = S.Interface;
+            Expect("View › Interface › Classic", ClickMacMenuItem("View", "Interface", "Classic") && S.Interface == InterfaceStyle.Classic);
+            await Settle();
+            Expect("Classic has no menu row in the window on a Mac", ChromeHost.Child == null && !Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(this).OfType<Menu>().Any());
+            Shot("mac-classic");
+            S.Interface = was; SettingsService.Commit();
+            await Settle();
+
+            // The whole screen, so the menu bar at the top shows in the CI screenshots.
+            if (App.SelfTestShots != null)
+                try
+                {
+                    using var p = System.Diagnostics.Process.Start("screencapture", new[] { "-x", System.IO.Path.Combine(App.SelfTestShots, "mac-screen.png") });
+                    p?.WaitForExit(10000);
+                }
+                catch { }
+            _tab.MarkSaved();
+            await CloseTab(_tab);
+            await Settle();
         });
 
         await Step("dark page", async () =>

@@ -254,14 +254,22 @@ public partial class MainWindow
 
     private void BuildClassic()
     {
-        var bar = BuildMenuBar();
         var theme = Tool(AppTheme.IsDark ? "Sun" : "Moon", AppTheme.IsDark ? "Light mode" : "Dark mode", ToggleTheme);
-        var dock = new DockPanel();
-        DockPanel.SetDock(theme, Dock.Right);
-        theme.Margin = new Thickness(0, 0, 8, 0);
-        dock.Children.Add(theme);
-        dock.Children.Add(bar);
-        ChromeHost.Child = dock;
+        if (UsesMacMenuBar)
+        {
+            // The menus are in the Mac's menu bar at the top of the screen; the theme button joins the toolbar.
+            ChromeHost.Child = null;
+        }
+        else
+        {
+            var bar = BuildMenuBar();
+            var dock = new DockPanel();
+            DockPanel.SetDock(theme, Dock.Right);
+            theme.Margin = new Thickness(0, 0, 8, 0);
+            dock.Children.Add(theme);
+            dock.Children.Add(bar);
+            ChromeHost.Child = dock;
+        }
 
         Control Sep()
         {
@@ -289,6 +297,7 @@ public partial class MainWindow
             Sep(),
             Tool("Picture", "Insert picture", () => _ = InsertPicture()),
             Tool("DateTime", "Insert date and time", () => _ = InsertDateTimeDialog()));
+        if (UsesMacMenuBar) { row1.Children.Add(Sep()); row1.Children.Add(theme); }
         var row2 = WrapRow(
             MakeStyleBox(116), MakeFontBox(170), MakeSizeBox(66),
             Sep(),

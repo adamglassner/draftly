@@ -2,6 +2,14 @@
 
 Newest first. The Windows app's changes are in CHANGELOG.md; both share one version number.
 
+## 5.2.0 - 2026-12-01 — the Mac menu bar
+
+### Changed
+- **On a Mac, the menus are in the menu bar at the top of the screen**, like every Mac app: the DraftHawk menu (About DraftHawk, Check for Updates, Settings ⌘,, Hide, Quit ⌘Q), then File, Edit, Insert, Format, View, Window and Help, with their ⌘ shortcuts shown.
+- The new **Window** menu has Minimize (⌘M), Zoom, the next and previous tab, and a list of your open documents.
+- The Classic interface on a Mac no longer repeats the menus inside the window; its light/dark button moves to the toolbar. Linux keeps the menus in the window.
+- Cut, Copy, Paste, Undo and Select All in the Edit menu work in the Find and Replace boxes too, not only in the document.
+
 ## 5.1.1 - 2026-12-01 — dark page
 
 ### Added

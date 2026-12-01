@@ -25,6 +25,7 @@ public partial class MainWindow
         if (icon != null) m.Icon = new Icon(icon, 16);
         if (Gesture(keys) is { } g) m.InputGesture = g;
         if (run != null) m.Click += (_, e) => { e.Handled = true; run(); };
+        m.Tag = run;
         return m;
     }
 
@@ -37,6 +38,7 @@ public partial class MainWindow
             IsChecked = isChecked,
         };
         m.Click += (_, e) => { e.Handled = true; run(); };
+        m.Tag = run;
         return m;
     }
 
@@ -86,16 +88,25 @@ public partial class MainWindow
         Item(OperatingSystem.IsMacOS() ? "Quit DraftHawk" : "Exit", Close, null, OperatingSystem.IsMacOS() ? "Cmd+Q" : null),
     };
 
+    /// <summary>A text box with the keyboard focus (the find bar's fields), which the Edit menu then acts on.</summary>
+    private TextBox? FocusedTextBox() => FocusManager?.GetFocusedElement() as TextBox;
+
+    private void EditCommand(Action<TextBox> inTextBox, Action inDocument)
+    {
+        if (FocusedTextBox() is { } tb) inTextBox(tb);
+        else { inDocument(); RefreshAfterEdit(); }
+    }
+
     private List<object> EditMenuItems() => new()
     {
-        Item("Undo", Undo, "Undo", Key("Z"), _tab.Box.CanUndo),
-        Item("Redo", Redo, "Redo", OperatingSystem.IsMacOS() ? "Cmd+Shift+Z" : Key("Y"), _tab.Box.CanRedo),
+        Item("Undo", () => EditCommand(t => t.Undo(), Undo), "Undo", Key("Z"), FocusedTextBox() != null || _tab.Box.CanUndo),
+        Item("Redo", () => EditCommand(t => t.Redo(), Redo), "Redo", OperatingSystem.IsMacOS() ? "Cmd+Shift+Z" : Key("Y"), FocusedTextBox() != null || _tab.Box.CanRedo),
         new Separator(),
-        Item("Cut", () => { _tab.Box.Cut(); RefreshAfterEdit(); }, "Cut", Key("X")),
-        Item("Copy", _tab.Box.Copy, "Copy", Key("C")),
-        Item("Paste", () => { _tab.Box.Paste(); RefreshAfterEdit(); }, "Paste", Key("V")),
-        Item("Paste as plain text", () => { _tab.Box.Paste(plainTextOnly: true); RefreshAfterEdit(); }, null, Key("Shift+V")),
-        Item("Select all", _tab.Box.SelectAll, "SelectAll", Key("A")),
+        Item("Cut", () => EditCommand(t => t.Cut(), _tab.Box.Cut), "Cut", Key("X")),
+        Item("Copy", () => EditCommand(t => t.Copy(), _tab.Box.Copy), "Copy", Key("C")),
+        Item("Paste", () => EditCommand(t => t.Paste(), () => _tab.Box.Paste()), "Paste", Key("V")),
+        Item("Paste as plain text", () => EditCommand(t => t.Paste(), () => _tab.Box.Paste(plainTextOnly: true)), null, Key("Shift+V")),
+        Item("Select all", () => EditCommand(t => t.SelectAll(), _tab.Box.SelectAll), "SelectAll", Key("A")),
         new Separator(),
         Item("Find…", () => ShowFind(false), "Find", Key("F")),
         Item("Replace…", () => ShowFind(true), "Replace", OperatingSystem.IsMacOS() ? "Cmd+Shift+F" : Key("H")),
