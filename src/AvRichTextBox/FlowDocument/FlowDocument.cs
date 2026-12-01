@@ -51,7 +51,7 @@ public partial class FlowDocument : AvaloniaObject
     // Collapsed selection: the paragraph holding the caret. Otherwise every paragraph overlapping the range -
     // the former test (paragraph contains the whole range) returned nothing for a multi-paragraph selection.
     public List<Paragraph> GetSelectedParagraphs => [.. AllParagraphs.Where(p => Selection.Length == 0
-        ? p.StartInDoc <= Selection.Start && Selection.Start <= p.EndInDoc   // DraftHawk: <= so the caret at a paragraph's end counts
+        ? p.StartInDoc <= Math.Min(Selection.Start, DocEndPoint) && Math.Min(Selection.Start, DocEndPoint) <= p.EndInDoc   // DraftHawk: the caret at a paragraph's (or the document's) end counts
         : p.StartInDoc < Selection.End && p.EndInDoc > Selection.Start)];
 
     internal static readonly StyledProperty<ObservableCollection<Block>> BlocksProperty = AvaloniaProperty.Register<FlowDocument, ObservableCollection<Block>>(nameof(Blocks), defaultBindingMode: BindingMode.TwoWay);
