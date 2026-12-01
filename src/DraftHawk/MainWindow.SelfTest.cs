@@ -963,14 +963,16 @@ public partial class MainWindow
             "new documents don't use the default font setting");
         Assert(Ruler.Unit == MeasureUnit.Centimeters, "the ruler didn't switch to centimeters");
         SettingsService.Reset();
-        S.SpellCheck = false; S.AutoRecovery = false; SettingsService.Commit();
+        Assert(S.Interface == InterfaceStyle.Hawkline, "Reset didn't restore the Hawkline interface (the default since 5.0)");
+        S.SpellCheck = false; S.AutoRecovery = false; S.Interface = InterfaceStyle.Ribbon; SettingsService.Commit();
         await Settle();
         Assert(S.DefaultFontFamily == "Calibri" && S.Accent == "Indigo", "Reset didn't restore defaults");
         // A damaged settings file must not stop DraftHawk from starting.
         File.WriteAllText(SettingsService.FilePath, "{ not json");
         SettingsService.Load();
         Assert(S.Theme == ThemeMode.System, "a damaged settings file didn't fall back to defaults");
-        S.SpellCheck = false; S.AutoRecovery = false; S.Theme = ThemeMode.Light; SettingsService.Commit();
+        S.SpellCheck = false; S.AutoRecovery = false; S.Theme = ThemeMode.Light; S.Interface = InterfaceStyle.Ribbon; SettingsService.Commit();
+        await Settle();
         Assert(before, "settings file was never written");
     }
 
