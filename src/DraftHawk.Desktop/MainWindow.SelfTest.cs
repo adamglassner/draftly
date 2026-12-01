@@ -306,6 +306,9 @@ public partial class MainWindow
                     // The size must be on screen: the inner text box has to be tall enough not to clip it.
                     var sizeTb = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_sizeBoxes[0]).OfType<TextBox>().FirstOrDefault(t => t.IsEffectivelyVisible);
                     var sizeShown = sizeTb?.Text;
+                    if (CurrentStyleName() == "Title")
+                        Expect($"{name}: size box shows the Title's size", _sizeBoxes[0].Text == FormatPoints(_tab.Box.CurrentParagraphLook().Size * 72 / 96),
+                            $"'{_sizeBoxes[0].Text}'");
                     Expect($"{name}: font size box shows a size", !string.IsNullOrEmpty(sizeShown) && sizeTb!.Bounds.Height >= 20
                         && sizeTb.Bounds.Height <= _sizeBoxes[0].Bounds.Height + 0.5
                         && sizeTb.Bounds.Width <= _sizeBoxes[0].Bounds.Width - 24,

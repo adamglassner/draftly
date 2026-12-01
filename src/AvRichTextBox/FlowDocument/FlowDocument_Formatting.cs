@@ -94,6 +94,10 @@ public partial class FlowDocument
         if (pendingTypingFormats.TryGetValue(avProperty, out object? pending))
             return pending;
 
+        // DraftHawk: an empty run (at the start of a paragraph, say) carries no real formatting; use the paragraph's first text.
+        if (Selection.StartInline is EditableRun { Text.Length: 0 } empty && Selection.GetStartPar() is Paragraph par
+            && par.Inlines.OfType<EditableRun>().FirstOrDefault(r => r != empty && r.Text?.Length > 0) is EditableRun textRun)
+            return textRun.GetValue(avProperty);
         return Selection.StartInline is EditableRun run ? run.GetValue(avProperty) : null;
     }
 
