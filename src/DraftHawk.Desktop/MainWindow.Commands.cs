@@ -10,6 +10,7 @@ using Avalonia.Platform.Storage;
 using DraftHawk.Desktop.Controls;
 using DraftHawk.Desktop.Dialogs;
 using DraftHawk.Desktop.Services;
+using AppTheme = DraftHawk.Desktop.Services.Theme;
 
 namespace DraftHawk.Desktop;
 
@@ -244,7 +245,7 @@ public partial class MainWindow
         SettingsService.Commit();
     }
 
-    private void ToggleTheme() => SetTheme(Theme.IsDark ? ThemeMode.Light : ThemeMode.Dark);
+    private void ToggleTheme() => SetTheme(AppTheme.IsDark ? ThemeMode.Light : ThemeMode.Dark);
 
     private void ToggleStatusBar()
     {

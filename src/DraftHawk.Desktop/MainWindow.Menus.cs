@@ -4,6 +4,7 @@ using Avalonia.Media;
 using DraftHawk.Desktop.Controls;
 using DraftHawk.Desktop.Dialogs;
 using DraftHawk.Desktop.Services;
+using AppTheme = DraftHawk.Desktop.Services.Theme;
 
 namespace DraftHawk.Desktop;
 
@@ -140,7 +141,7 @@ public partial class MainWindow
             Check("Ribbon", S.Interface == InterfaceStyle.Ribbon, () => SetInterface(InterfaceStyle.Ribbon), radio: true),
             Check("Classic", S.Interface == InterfaceStyle.Classic, () => SetInterface(InterfaceStyle.Classic), radio: true),
             Check("Hawkline", S.Interface == InterfaceStyle.Hawkline, () => SetInterface(InterfaceStyle.Hawkline), radio: true)),
-        Sub("Theme", Theme.IsDark ? "Moon" : "Sun",
+        Sub("Theme", AppTheme.IsDark ? "Moon" : "Sun",
             Check("Use system setting", S.Theme == ThemeMode.System, () => SetTheme(ThemeMode.System), radio: true),
             Check("Light", S.Theme == ThemeMode.Light, () => SetTheme(ThemeMode.Light), radio: true),
             Check("Dark", S.Theme == ThemeMode.Dark, () => SetTheme(ThemeMode.Dark), radio: true)),

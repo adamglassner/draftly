@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using DraftHawk.Desktop.Controls;
 using DraftHawk.Desktop.Dialogs;
 using DraftHawk.Desktop.Services;
+using AppTheme = DraftHawk.Desktop.Services.Theme;
 
 namespace DraftHawk.Desktop;
 
@@ -273,7 +274,7 @@ public partial class MainWindow
                     string name = $"{ui.ToString().ToLowerInvariant()}-{theme.ToString().ToLowerInvariant()}";
                     Expect($"{name}: chrome built", ChromeHost.Child != null && ToolbarHost.Child != null);
                     Expect($"{name}: sidebar", HawkSidebar.IsVisible == (ui == InterfaceStyle.Hawkline));
-                    Expect($"{name}: dark flag", Theme.IsDark == (theme == ThemeMode.Dark));
+                    Expect($"{name}: dark flag", AppTheme.IsDark == (theme == ThemeMode.Dark));
                     Expect($"{name}: formatting controls registered", _toggles.Count >= 6 && _fontBoxes.Count == 1 && _sizeBoxes.Count == 1,
                         $"{_toggles.Count} toggles, {_fontBoxes.Count} font boxes");
                     // The toolbar has to fit in the window without clipping.

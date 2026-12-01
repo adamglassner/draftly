@@ -7,6 +7,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using DraftHawk.Desktop.Controls;
 using DraftHawk.Desktop.Services;
+using AppTheme = DraftHawk.Desktop.Services.Theme;
 
 namespace DraftHawk.Desktop;
 
@@ -53,7 +54,7 @@ public partial class MainWindow
         var dock = new DockPanel();
         var more = Tool("More", "All menus", () => { });
         more.Flyout = LiveFlyout(AllMenusAsSubmenus);
-        var theme = Tool(Theme.IsDark ? "Sun" : "Moon", Theme.IsDark ? "Light mode" : "Dark mode", ToggleTheme);
+        var theme = Tool(AppTheme.IsDark ? "Sun" : "Moon", AppTheme.IsDark ? "Light mode" : "Dark mode", ToggleTheme);
         var right = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 8, 0), Children = { theme, more } };
         DockPanel.SetDock(right, Dock.Right);
         dock.Children.Add(right);
@@ -246,7 +247,7 @@ public partial class MainWindow
     private void BuildClassic()
     {
         var bar = BuildMenuBar();
-        var theme = Tool(Theme.IsDark ? "Sun" : "Moon", Theme.IsDark ? "Light mode" : "Dark mode", ToggleTheme);
+        var theme = Tool(AppTheme.IsDark ? "Sun" : "Moon", AppTheme.IsDark ? "Light mode" : "Dark mode", ToggleTheme);
         var dock = new DockPanel();
         DockPanel.SetDock(theme, Dock.Right);
         theme.Margin = new Thickness(0, 0, 8, 0);
@@ -332,7 +333,7 @@ public partial class MainWindow
         side.Children.Add(brand);
 
         var bottom = new StackPanel { Spacing = 2 };
-        bottom.Children.Add(HawkNav(Theme.IsDark ? "Sun" : "Moon", Theme.IsDark ? "Light mode" : "Dark mode", ToggleTheme));
+        bottom.Children.Add(HawkNav(AppTheme.IsDark ? "Sun" : "Moon", AppTheme.IsDark ? "Light mode" : "Dark mode", ToggleTheme));
         bottom.Children.Add(HawkNav("Settings", "Settings", () => _ = OpenSettings()));
         DockPanel.SetDock(bottom, Dock.Bottom);
         side.Children.Add(bottom);

@@ -36,7 +36,7 @@ public partial class App : Application
         if (!IsSelfTest) MoveFromOldName();
         SettingsService.Load();
         // The self-test was written for the ribbon; Hawkline is the default for new users since 5.0.
-        if (IsSelfTest) SettingsService.Current.Interface = InterfaceStyle.Ribbon;
+        if (IsSelfTest) { SettingsService.Current.Interface = InterfaceStyle.Ribbon; SettingsService.Save(); }
         ThemeManager.Apply(SettingsService.Current);
         ApplyUiPreferences();
         SettingsService.Changed += () =>
