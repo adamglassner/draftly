@@ -396,7 +396,8 @@ public partial class MainWindow : Window
         }
         else if (mods == KeyModifiers.None)
         {
-            if (e.Key == Avalonia.Input.Key.F5 && inEditor) Do(InsertNowTimeDate);
+            if (e.Key == Avalonia.Input.Key.Enter && inEditor) { if (HandleEnterAfterHeading()) e.Handled = true; }
+            else if (e.Key == Avalonia.Input.Key.F5 && inEditor) Do(InsertNowTimeDate);
             else if (e.Key == Avalonia.Input.Key.Escape && FindHost.IsVisible) Do(HideFind);
             else if (e.Key == Avalonia.Input.Key.F3) Do(() => FindNext(forward: true));
         }

@@ -140,6 +140,16 @@ public partial class MainWindow
         RefreshAfterEdit();
     }
 
+    /// <summary>Pressing Enter at the end of a Title or heading starts a Normal paragraph, as in Word (and the Windows app).</summary>
+    private bool HandleEnterAfterHeading()
+    {
+        var box = _tab.Box;
+        if (box.IsReadOnly || !box.CaretAtParagraphEnd || CurrentStyleName() == "Normal") return false;
+        box.InsertParagraphBreak();
+        ApplyStyle("Normal");
+        return true;
+    }
+
     private string CurrentStyleName()
     {
         var (size, bold) = _tab.Box.CurrentParagraphLook();

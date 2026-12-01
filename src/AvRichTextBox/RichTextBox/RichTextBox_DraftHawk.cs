@@ -244,4 +244,9 @@ public partial class RichTextBox
         string runs = par == null ? "no paragraph" : string.Join(" | ", par.Inlines.OfType<EditableRun>().Select(x => $"'{x.Text}' {x.FontSize}"));
         return $"sel {sel.Start}+{sel.Length}; start inline {inl}; paragraph size {par?.FontSize}: {runs}; caret format {FlowDoc.GetCaretFormat(Avalonia.Controls.Documents.TextElement.FontSizeProperty)}";
     }
+
+    /// <summary>True when nothing is selected and the caret is after the last character of its paragraph.</summary>
+    public bool CaretAtParagraphEnd =>
+        FlowDoc.Selection.Length == 0 && FlowDoc.Selection.GetStartPar() is Paragraph p
+        && FlowDoc.Selection.Start == p.StartInDoc + p.Inlines.Sum(i => i.InlineLength);
 }

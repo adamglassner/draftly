@@ -45,7 +45,7 @@ public sealed class PrintWindow : Window
     private readonly ComboBox _margins = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _numbers = new() { Content = "Page numbers at the bottom" };
     private readonly Button _print = new() { Content = "Print", MinWidth = 96, IsDefault = true, Classes = { "accent" }, HorizontalContentAlignment = HorizontalAlignment.Center };
-    private readonly Button _savePdf = new() { Content = "Save as PDF…", HorizontalContentAlignment = HorizontalAlignment.Center };
+    private readonly Button _savePdf = new() { Content = "Save as PDF…", HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(12, 5) };
     private readonly TextBlock _status = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
 
     private bool _loading = true;
@@ -138,7 +138,7 @@ public sealed class PrintWindow : Window
         form.Children.Add(new Border { Height = 4 });
         form.Children.Add(_numbers);
 
-        var cancel = new Button { Content = "Cancel", MinWidth = 88, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var cancel = new Button { Content = "Cancel", MinWidth = 80, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
         cancel.Click += (_, _) => Close();
         _print.Click += async (_, _) => await PrintAsync();
         _savePdf.Click += async (_, _) => await SavePdfDialogAsync();
@@ -148,7 +148,7 @@ public sealed class PrintWindow : Window
         buttons.Children.Add(right);
         buttons.Children.Add(_savePdf);
 
-        var side = new DockPanel { Width = 340 };
+        var side = new DockPanel { Width = 360 };
         var bottom = new StackPanel { Margin = new Thickness(24, 0, 24, 20), Children = { _status, buttons } };
         DockPanel.SetDock(bottom, Dock.Bottom);
         side.Children.Add(bottom);
@@ -179,7 +179,12 @@ public sealed class PrintWindow : Window
 
     // ================================================================== printers
 
-    public async Task LoadPrintersAsync()
+    private Task? _printersLoading;
+
+    /// <summary>Finds the printers once; everyone who asks waits for the same answer.</summary>
+    public Task LoadPrintersAsync() => _printersLoading ??= LoadPrintersCoreAsync();
+
+    private async Task LoadPrintersCoreAsync()
     {
         _printer.IsEnabled = false;
         _printer.Items.Clear();

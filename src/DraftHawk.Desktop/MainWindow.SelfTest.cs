@@ -330,6 +330,10 @@ public partial class MainWindow
             var box = tab.Box;
             box.InsertTextAtCaret("Printing test");
             ApplyStyle("Title");
+            Expect("Enter after the Title starts normal text", HandleEnterAfterHeading() && CurrentStyleName() == "Normal", CurrentStyleName());
+            box.InsertTextAtCaret("Paragraph 0. Normal text after the title.");
+            box.SelectRange(box.DocumentText.Length - 1, 0);
+            Expect("Enter in normal text is left to the editor", !HandleEnterAfterHeading());
             for (int i = 1; i <= 60; i++)
             {
                 box.InsertParagraphBreak();
