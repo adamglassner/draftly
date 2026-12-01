@@ -33,8 +33,9 @@ public partial class MainWindow
 
     private void Expect(string name, bool ok, string? why = null) { if (ok) Pass(name); else Fail(name, why ?? "check failed"); }
 
-    private static async Task Settle(int ms = 150)
+    private async Task Settle(int ms = 150)
     {
+        UpdateStatus();
         Dispatcher.UIThread.RunJobs();
         await Task.Delay(ms);
         Dispatcher.UIThread.RunJobs();

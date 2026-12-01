@@ -23,7 +23,7 @@ internal class InsertCharUndo(int parId, int runId, string insertedText, int ins
             
             DisableUndoStack =  true;
 
-            thisRun.Text = thisRun.Text!.Remove(insertPos, 1);
+            thisRun.Text = thisRun.Text!.Remove(insertPos, insertedTextLen);   // DraftHawk: was 1 (wrong for pasted or inserted text)
 
             EditOffset = -insertedTextLen;
             PostUpdate(thisPar, origSelectionStart);

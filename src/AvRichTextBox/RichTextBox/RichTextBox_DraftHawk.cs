@@ -58,6 +58,9 @@ public partial class RichTextBox
 
     public IReadOnlyList<Paragraph> SelectedParagraphs => FlowDoc.GetSelectedParagraphs;
 
+    /// <summary>The paragraph holding the caret (or the first selected one).</summary>
+    private Paragraph? CaretParagraph => FlowDoc.GetSelectedParagraphs.FirstOrDefault() ?? FlowDoc.Selection.GetStartPar();
+
     public void SetAlignment(TextAlignment alignment)
     {
         foreach (var p in FlowDoc.GetSelectedParagraphs) p.TextAlignment = alignment;
@@ -90,8 +93,8 @@ public partial class RichTextBox
     /// <summary>Size (in pixels) and weight of the first run of the caret's paragraph.</summary>
     public (double Size, bool Bold) CurrentParagraphLook()
     {
-        var r = FlowDoc.Selection.GetStartPar()?.Inlines.OfType<EditableRun>().FirstOrDefault(x => x.Text?.Length > 0)
-                ?? FlowDoc.Selection.GetStartPar()?.Inlines.OfType<EditableRun>().FirstOrDefault();
+        var r = CaretParagraph?.Inlines.OfType<EditableRun>().FirstOrDefault(x => x.Text?.Length > 0)
+                ?? CaretParagraph?.Inlines.OfType<EditableRun>().FirstOrDefault();
         return r == null ? (0, false) : (r.FontSize, r.FontWeight >= FontWeight.SemiBold);
     }
 
@@ -123,12 +126,12 @@ public partial class RichTextBox
     /// <summary>"bullet", "number" or null for the paragraph at the caret.</summary>
     public string? CurrentListKind()
     {
-        var p = FlowDoc.Selection.GetStartPar();
+        var p = CaretParagraph;
         if (p is not { HasListMarker: true }) return null;
         return p.ListMarker == Bullet ? "bullet" : "number";
     }
 
-    public TextAlignment CurrentAlignment() => FlowDoc.Selection.GetStartPar()?.TextAlignment ?? TextAlignment.Left;
+    public TextAlignment CurrentAlignment() => CaretParagraph?.TextAlignment ?? TextAlignment.Left;
 
     // ---------------------------------------------------------------- inserting and finding
 
@@ -141,7 +144,7 @@ public partial class RichTextBox
     public void MoveToEnd() => FlowDoc.MoveToDocEnd();
 
     /// <summary>The paragraph the caret is in.</summary>
-    public Paragraph? CurrentParagraph => FlowDoc.Selection.GetStartPar();
+    public Paragraph? CurrentParagraph => CaretParagraph;
 
     public bool InsertImage(Bitmap bitmap) => !IsReadOnly && FlowDoc.InsertImagesAt(FlowDoc.Selection.Start, [bitmap]);
 
