@@ -150,6 +150,14 @@ public partial class MainWindow
         return b;
     }
 
+    /// <summary>A toolbar row that wraps onto a second line in a narrow window instead of being cut off.</summary>
+    private static WrapPanel WrapRow(params Control[] children)
+    {
+        var p = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 2, LineSpacing = 4 };
+        foreach (var c in children) p.Children.Add(c);
+        return p;
+    }
+
     private StackPanel Row(params Control[] children)
     {
         var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
@@ -262,7 +270,7 @@ public partial class MainWindow
             return r;
         }
 
-        var row1 = Row(
+        var row1 = WrapRow(
             Tool("New", $"New ({Key("N")})", () => NewTab()),
             Tool("Open", $"Open ({Key("O")})", () => _ = OpenDialog()),
             Tool("Save", $"Save ({Key("S")})", () => _ = Save(_tab)),
@@ -279,7 +287,7 @@ public partial class MainWindow
             Sep(),
             Tool("Picture", "Insert picture", () => _ = InsertPicture()),
             Tool("DateTime", "Insert date and time", () => _ = InsertDateTimeDialog()));
-        var row2 = Row(
+        var row2 = WrapRow(
             MakeStyleBox(116), MakeFontBox(170), MakeSizeBox(66),
             Sep(),
             Toggle("Bold", "Bold", Bold, IsBold),
@@ -396,7 +404,7 @@ public partial class MainWindow
 
         var more = Tool("More", "More: every menu", () => { });
         more.Flyout = LiveFlyout(AllMenusAsSubmenus);
-        var tools = Row(
+        var tools = WrapRow(
             styles, Sep(), MakeFontBox(150), MakeSizeBox(64), Sep(),
             Toggle("Bold", $"Bold ({Key("B")})", Bold, IsBold),
             Toggle("Italic", $"Italic ({Key("I")})", Italic, IsItalic),

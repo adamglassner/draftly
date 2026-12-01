@@ -57,6 +57,8 @@ public static class Documents
     public static void NewDocument(RichTextBox box)
     {
         box.LoadRtf(PlainTextToRtf("", DefaultFont, SettingsService.Current.DefaultFontSize));
+        // An empty RTF has no text to carry the font, so set it on the empty paragraph directly.
+        box.SetDocumentFont(new FontFamily(DefaultFont), SettingsService.Current.DefaultFontSize * 96.0 / 72.0);
         Prepare(box);
     }
 

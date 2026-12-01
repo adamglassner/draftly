@@ -138,7 +138,32 @@ public partial class RichTextBox
     public void InsertTextAtCaret(string text) { if (!IsReadOnly) FlowDoc.InsertText(text); }
 
     /// <summary>Starts a new paragraph at the caret (as pressing Enter does).</summary>
-    public void InsertParagraphBreak() { if (!IsReadOnly) InsertParagraph(); }
+    public void InsertParagraphBreak()
+    {
+        if (IsReadOnly) return;
+        int at = FlowDoc.Selection.Start;
+        InsertParagraph();
+        // Put the caret at the start of the new paragraph and refresh which run it's in, so text inserted next
+        // goes into the new paragraph (typing does this through the keyboard handler).
+        int now = FlowDoc.Selection.Start;
+        FlowDoc.Select(now == at ? at + 1 : now, 0);
+    }
+
+    /// <summary>Sets the font and size of the whole document: used for a new, empty document.</summary>
+    public void SetDocumentFont(FontFamily family, double sizePx)
+    {
+        foreach (var p in FlowDoc.AllParagraphs)
+        {
+            p.FontFamily = family;
+            p.FontSize = sizePx;
+            foreach (var r in p.Inlines.OfType<EditableRun>())
+            {
+                r.FontFamily = family;
+                r.FontSize = sizePx;
+            }
+        }
+        FlowDoc.UpdateCaret();
+    }
 
     /// <summary>Puts the caret at the end of the document.</summary>
     public void MoveToEnd() => FlowDoc.MoveToDocEnd();

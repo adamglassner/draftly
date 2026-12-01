@@ -280,9 +280,11 @@ public partial class MainWindow
                         $"{_toggles.Count} toggles, {_fontBoxes.Count} font boxes");
                     // The toolbar has to fit in the window without clipping.
                     ToolbarHost.Measure(Size.Infinity);
+                    // In the default 1180-pixel window the toolbar is one row (narrower windows wrap it).
+                    double room = 1180 - (ui == InterfaceStyle.Hawkline ? HawkSidebar.Width : 0);
                     if (ui != InterfaceStyle.Ribbon)
-                        Expect($"{name}: toolbar fits", ToolbarHost.DesiredSize.Width <= RootGrid.Bounds.Width + 1,
-                            $"{ToolbarHost.DesiredSize.Width:0} > {RootGrid.Bounds.Width:0}");
+                        Expect($"{name}: toolbar fits", ToolbarHost.DesiredSize.Width <= room,
+                            $"{ToolbarHost.DesiredSize.Width:0} > {room:0}");
                     Shot(name);
                 }
 
