@@ -164,6 +164,8 @@ public class TextRange : INotifyPropertyChanged, IDisposable
             if (StartInline is EditableLineBreak elb)
                 StartInline = elb.PreviousInline;
         }
+        else if (StartParagraph.Inlines.FirstOrDefault() is IEditable first)
+            StartInline = first;   // DraftHawk: caret at the paragraph's start (see GetStartPar)
 
         //if (StartParagraph.Inlines.LastOrDefault(ied => StartParagraph.StartInDoc + ied.TextPositionOfInlineInParagraph < Start) is IEditable startinlineprev)
         if (StartParagraph.Inlines.LastOrDefault(ied => StartParagraph.StartInDoc + ied.TextPositionOfInlineInParagraph < relStart - 1) is IEditable startinlineprev)
@@ -197,7 +199,10 @@ public class TextRange : INotifyPropertyChanged, IDisposable
     }
 
     //public Paragraph? GetStartPar() => myFlowDoc.AllParagraphs.LastOrDefault(p => p.StartInDoc <= Start);
-    public Paragraph? GetStartPar() => myFlowDoc.AllParagraphs.LastOrDefault(p => this.BiasForwardStart ? p.StartInDoc <= Start : p.StartInDoc < Start);
+    // DraftHawk: at the very start of the document there is no paragraph "before" the caret; use the first one
+    // (otherwise the selection kept the paragraph and run it had before, e.g. after Ctrl+Home).
+    public Paragraph? GetStartPar() => myFlowDoc.AllParagraphs.LastOrDefault(p => this.BiasForwardStart ? p.StartInDoc <= Start : p.StartInDoc < Start)
+                                       ?? (Start <= 0 ? myFlowDoc.AllParagraphs.FirstOrDefault() : null);
     public Paragraph? GetEndPar() => myFlowDoc.AllParagraphs.LastOrDefault(p => ((p.Inlines.Count == 1 && p.Inlines[0].IsUIContainer) || !this.BiasForwardEnd) ? p.StartInDoc < End : p.StartInDoc <= End);
 
     internal bool GetIsEndAtStartOfEndInline => End == EndParagraph.StartInDoc + EndInline?.TextPositionOfInlineInParagraph;
