@@ -128,6 +128,10 @@ public partial class MainWindow
             Expect("text colour", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush b && b.Color == Color.Parse("#ED1C24"));
             UpdateFormattingUi();
             Expect("size box shows 18", _sizeBoxes.All(s => s.Text == "18"), string.Join(",", _sizeBoxes.Select(s => s.Text)));
+            await Task.Delay(100);
+            var shown = _sizeBoxes.Select(sb => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sb).OfType<TextBox>().FirstOrDefault()?.Text
+                                                 ?? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sb).OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrEmpty(t.Text))?.Text).ToList();
+            Expect("size box displays 18 on screen", shown.All(t => t == "18"), string.Join(",", shown));
             Expect("bold button lights up", _toggles.Count > 0);
         });
 

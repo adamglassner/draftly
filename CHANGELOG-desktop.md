@@ -2,7 +2,7 @@
 
 Newest first. The Windows app's changes are in CHANGELOG.md; both share one version number.
 
-## 5.0.0 - 2026-11-30 — the Hawkline version
+## 5.0.0 - 2026-12-01 — the Hawkline version
 
 The first DraftHawk for **macOS** and **Linux**, with the same layout and colours as the Windows app.
 

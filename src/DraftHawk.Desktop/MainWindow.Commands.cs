@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -301,7 +302,13 @@ public partial class MainWindow
             foreach (var box in _fontBoxes) { box.SelectedItem = font != null && FontNames.Contains(font) ? font : null; box.PlaceholderText = font ?? ""; }
             double sizePx = _tab.Box.GetRunFormat(Inline.FontSizeProperty) is double px ? px : _tab.Box.CurrentParagraphLook().Size;
             string size = sizePx > 0 ? FormatPoints(sizePx * 72 / 96) : "";
-            foreach (var box in _sizeBoxes) box.Text = size;
+            foreach (var box in _sizeBoxes)
+            {
+                // Pick the matching list entry when there is one (that's what the box shows), otherwise type it in.
+                var item = (box.ItemsSource as IEnumerable<string>)?.FirstOrDefault(i => i == size);
+                box.SelectedItem = item;
+                box.Text = size;
+            }
             foreach (var u in _stateUpdaters) u();
         }
         finally { _updatingUi = false; }
@@ -334,6 +341,8 @@ public partial class MainWindow
         {
             if (e.Key == Avalonia.Input.Key.Enter && double.TryParse(box.Text, out var pt)) { e.Handled = true; SetFontSize(pt); }
         };
+        // A box made while the interface is rebuilt gets its template later; show the current size once it has one.
+        box.TemplateApplied += (_, _) => Dispatcher.UIThread.Post(UpdateFormattingUi);
         _sizeBoxes.Add(box);
         return box;
     }
