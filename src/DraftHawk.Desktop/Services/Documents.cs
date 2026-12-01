@@ -85,18 +85,22 @@ public static class Documents
     public static void Save(RichTextBox box, string path, DocFormat format)
     {
         var tmp = path + ".drafthawk-saving";
-        switch (format)
+        // Saved with the document's real colours (black text), whatever the page looks like on screen.
+        box.WithPaperColors(() =>
         {
-            case DocFormat.Txt:
-                File.WriteAllText(tmp, PlainText(box), new UTF8Encoding(false));
-                break;
-            case DocFormat.Md:
-                File.WriteAllText(tmp, box.SaveMarkdown(), new UTF8Encoding(false));
-                break;
-            default:
-                box.SaveRtfDoc(tmp);
-                break;
-        }
+            switch (format)
+            {
+                case DocFormat.Txt:
+                    File.WriteAllText(tmp, PlainText(box), new UTF8Encoding(false));
+                    break;
+                case DocFormat.Md:
+                    File.WriteAllText(tmp, box.SaveMarkdown(), new UTF8Encoding(false));
+                    break;
+                default:
+                    box.SaveRtfDoc(tmp);
+                    break;
+            }
+        });
         // Replace the old file only once the new one is complete.
         File.Move(tmp, path, overwrite: true);
     }
@@ -112,6 +116,7 @@ public static class Documents
     private static void Prepare(RichTextBox box)
     {
         box.PagePadding = PageMargins;
+        box.RefreshPageColors();   // black text shows light on the dark page
         box.ClearHistory();
         box.SelectRange(0, 0);
     }

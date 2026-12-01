@@ -186,7 +186,11 @@ public partial class MainWindow
 
     private void SetTextColor(Color? c)
     {
-        _tab.Box.ApplyRunFormat(Inline.ForegroundProperty, new SolidColorBrush(c ?? Colors.Black));
+        // Black ("automatic") on the dark page is shown light; it's still saved and printed as black.
+        bool automatic = c == null || c == Colors.Black;
+        _tab.Box.ApplyRunFormat(Inline.ForegroundProperty,
+            new SolidColorBrush(automatic && _tab.Box.DarkPage ? AvRichTextBox.PaperSurface.DarkPageText : c ?? Colors.Black));
+        _tab.Box.RefreshPageColors();
         _tab.Box.Focus();
         RefreshAfterEdit();
     }
@@ -194,6 +198,7 @@ public partial class MainWindow
     private void SetHighlight(Color? c)
     {
         _tab.Box.ApplyRunFormat(Inline.BackgroundProperty, c is { } col ? new SolidColorBrush(col) : Brushes.Transparent);
+        _tab.Box.RefreshPageColors();   // text on a light highlight stays dark on the dark page
         _tab.Box.Focus();
         RefreshAfterEdit();
     }

@@ -16,8 +16,8 @@ public partial class RichTextBox
     public void Copy() => CopyToClipboard();
     public void Cut() { if (!IsReadOnly) CutToClipboard(); }
     public void Paste(bool plainTextOnly = false) { if (!IsReadOnly) PasteFromClipboard(plainTextOnly); }
-    public void Undo() { if (!IsReadOnly) FlowDoc.Undo(); }
-    public void Redo() { if (!IsReadOnly) FlowDoc.Redo(); }
+    public void Undo() { if (!IsReadOnly) { FlowDoc.Undo(); RefreshPageColors(); } }
+    public void Redo() { if (!IsReadOnly) { FlowDoc.Redo(); RefreshPageColors(); } }
     public bool CanUndo => FlowDoc.Undos.Count > 0;
     public bool CanRedo => FlowDoc.Redos.Count > 0;
     public void SelectAll() => FlowDoc.SelectAll();
@@ -249,4 +249,59 @@ public partial class RichTextBox
     public bool CaretAtParagraphEnd =>
         FlowDoc.Selection.Length == 0 && FlowDoc.Selection.GetStartPar() is Paragraph p
         && FlowDoc.Selection.Start == p.StartInDoc + p.Inlines.Sum(i => i.InlineLength);
+
+    // ================================================================== the dark page (see PaperSurface)
+
+    internal Avalonia.Styling.Style? PaperStyle;
+
+    /// <summary>True while the document is shown on the dark page.</summary>
+    public bool DarkPage { get; private set; }
+
+    /// <summary>Shows the document on a white page (black text) or the dark page (light text).</summary>
+    public void SetPageColors(bool dark)
+    {
+        DarkPage = dark;
+        PaperSurface.ApplySurface(this, dark);
+        if (dark) ToScreenColors(); else ToPaperColors();
+    }
+
+    /// <summary>After loading, pasting, undoing or a colour change: show any new black text in the dark page's colour.</summary>
+    public void RefreshPageColors() { if (DarkPage) ToScreenColors(); }
+
+    /// <summary>Runs something (saving, copying) with the document's real colours, then goes back to the dark page.</summary>
+    public void WithPaperColors(Action action)
+    {
+        if (!DarkPage) { action(); return; }
+        ToPaperColors();
+        try { action(); }
+        finally { ToScreenColors(); }
+    }
+
+    private IEnumerable<EditableRun> AllRuns() =>
+        FlowDoc.AllParagraphs.SelectMany(p => p.Inlines.OfType<EditableRun>()).ToList();
+
+    private void ToScreenColors()
+    {
+        foreach (var r in AllRuns())
+        {
+            var fg = r.IsSet(Avalonia.Controls.Documents.TextElement.ForegroundProperty) ? r.Foreground : null;
+            if (r is EditableHyperlink && PaperSurface.IsDefaultLinkBlue(fg)) r.Foreground = PaperSurface.DarkLink;
+            else if (PaperSurface.IsLightHighlight(r.Background))
+            {
+                // Text on a light highlight stays dark, as on paper.
+                if (PaperSurface.IsDarkPageText(fg)) r.Foreground = Brushes.Black;
+            }
+            else if (PaperSurface.IsAutomatic(fg)) r.Foreground = PaperSurface.DarkText;
+        }
+    }
+
+    private void ToPaperColors()
+    {
+        foreach (var r in AllRuns())
+        {
+            if (!r.IsSet(Avalonia.Controls.Documents.TextElement.ForegroundProperty)) continue;
+            if (PaperSurface.IsDarkPageText(r.Foreground) || PaperSurface.IsDarkPageLink(r.Foreground))
+                r.Foreground = PaperSurface.ToPaper(r.Foreground);
+        }
+    }
 }

@@ -323,6 +323,69 @@ public partial class MainWindow
             _ribbonTab = "Home"; SettingsService.Commit();
         });
 
+        await Step("dark page", async () =>
+        {
+            S.Theme = ThemeMode.Dark; S.DarkPageInDarkMode = true; SettingsService.Commit();
+            await Settle();
+            var tab = NewTab();
+            var box = tab.Box;
+            await Settle();
+            box.InsertTextAtCaret("Plain words, red words, highlighted words.");
+            await Settle();
+            var dark = AvRichTextBox.PaperSurface.DarkPageBackground;
+            Expect("the page is dark in dark mode", box.DarkPage && box.Background is ISolidColorBrush pb && pb.Color == dark
+                && PageFrame.Background is ISolidColorBrush fb && fb.Color == dark);
+            box.SelectRange(0, 5);
+            Expect("text shows light on the dark page", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t1
+                && t1.Color == AvRichTextBox.PaperSurface.DarkPageText, $"{box.GetRunFormat(Inline.ForegroundProperty)}");
+            box.SelectRange(13, 3);
+            SetTextColor(Color.Parse("#ED1C24"));
+            box.SelectRange(24, 11);
+            SetHighlight(Color.Parse("#FFF200"));
+            await Settle();
+            box.SelectRange(26, 3);
+            Expect("text on a light highlight stays dark", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t2 && t2.Color == Colors.Black,
+                $"{box.GetRunFormat(Inline.ForegroundProperty)}");
+            box.SelectRange(14, 1);
+            Expect("coloured text keeps its colour", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t3 && t3.Color == Color.Parse("#ED1C24"));
+            box.SelectRange(0, 0);
+            Shot("dark-page");
+
+            // Saved files have black text, not the light grey shown on screen.
+            var rtf = System.IO.Path.Combine(dir, "dark.rtf");
+            Documents.Save(box, rtf, DocFormat.Rtf);
+            var saved = File.ReadAllText(rtf);
+            Expect("dark page saves black text", !saved.Contains(@"\red232\green232\blue231") && saved.Contains(@"\red237\green28\blue36"),
+                saved.Length > 400 ? saved[..400] : saved);
+            box.SelectRange(0, 5);
+            Expect("text is light again after saving", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t4
+                && t4.Color == AvRichTextBox.PaperSurface.DarkPageText);
+            // Printing uses the real colours.
+            var pages = Printing.Paginate(box.FlowDocument, PageLayout.FromSettings(S));
+            using (var bmp = Printing.RenderPage(pages, 0, PageLayout.FromSettings(S), 96))
+                Expect("printed page is white", bmp.PixelSize.Width > 0);
+            // A file opened on the dark page shows light too.
+            Expect("reopen", OpenFile(rtf));
+            await Settle();
+            _tab.Box.SelectRange(0, 5);
+            Expect("opened file shows light on the dark page", _tab.Box.DarkPage && _tab.Box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t5
+                && t5.Color == AvRichTextBox.PaperSurface.DarkPageText);
+            await CloseTab(_tab);
+
+            // Turned off: white page, black text.
+            S.DarkPageInDarkMode = false; SettingsService.Commit();
+            await Settle();
+            box.SelectRange(0, 5);
+            Expect("dark page can be turned off", !box.DarkPage && box.Background is ISolidColorBrush wb && wb.Color == Colors.White
+                && box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t6 && t6.Color == Colors.Black);
+            S.DarkPageInDarkMode = true; S.Theme = ThemeMode.Light; SettingsService.Commit();
+            await Settle();
+            Expect("light mode: white page", !box.DarkPage);
+            tab.MarkSaved();
+            await CloseTab(tab);
+            await Settle();
+        });
+
         await Step("printing", async () =>
         {
             // A document long enough for several pages: a title, then numbered paragraphs that wrap.

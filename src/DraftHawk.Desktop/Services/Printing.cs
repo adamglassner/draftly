@@ -176,7 +176,8 @@ public static class Printing
                         FontStyle = r.FontStyle,
                         TextDecorations = r.TextDecorations,
                         BaselineAlignment = r.BaselineAlignment,
-                        Foreground = r.Foreground ?? Brushes.Black,
+                        // The real colour: the dark page's light text and links print black and blue.
+                        Foreground = r.IsSet(TextElement.ForegroundProperty) ? PaperSurface.ToPaper(r.Foreground) : Brushes.Black,
                     };
                     if (r.Background != null) run.Background = r.Background;
                     inlines.Add(run);

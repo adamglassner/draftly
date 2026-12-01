@@ -2,6 +2,12 @@
 
 Newest first. The Windows app's changes are in CHANGELOG.md; both share one version number.
 
+## 5.1.1 - 2026-12-01 — dark page
+
+### Added
+- **Dark page in dark mode**, as on Windows: in dark mode the page is dark grey with light text, so it isn't a bright white sheet at night. Files still save, copy and print with black text on white, and coloured text keeps its colour. Text on a light highlight stays dark so it can be read. Turn it off in Settings › Appearance.
+- The caret and the selection have colours that show up on the dark page.
+
 ## 5.1.0 - 2026-12-01 — printing
 
 ### Added

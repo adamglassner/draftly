@@ -2,6 +2,13 @@
 
 All notable changes to Draftly. Newest first.
 
+## 5.1.1 - 2026-12-01 — dark page on Mac and Linux
+
+### Added
+- The Mac and Linux versions now show the dark page in dark mode, like Windows (Settings › Appearance). See CHANGELOG-desktop.md.
+
+Nothing changes in the Windows app in this release.
+
 ## 5.1.0 - 2026-12-01 — printing everywhere
 
 ### Added

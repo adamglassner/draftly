@@ -12,6 +12,8 @@ public sealed class AppSettings
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public InterfaceStyle Interface { get; set; } = InterfaceStyle.Hawkline;
     public bool ShowStatusBar { get; set; } = true;
+    /// <summary>In dark mode, show the page dark grey with light text (as the Windows app does). Files still save black on white.</summary>
+    public bool DarkPageInDarkMode { get; set; } = true;
     public double Zoom { get; set; } = 1.0;
     public string DefaultFont { get; set; } = "";
     public double DefaultFontSize { get; set; } = 11;

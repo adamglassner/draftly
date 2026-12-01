@@ -41,7 +41,8 @@ public partial class RichTextBox
         var dataTransfer = new DataTransfer();
 
         // Rtf format
-        string rtfString = GetRtfFromRange(FlowDoc.Selection);
+        string rtfString = "";
+        WithPaperColors(() => rtfString = GetRtfFromRange(FlowDoc.Selection));   // DraftHawk: black text on the clipboard
         var richTextFormat = DataFormat.CreateBytesPlatformFormat("Rich Text Format");
         byte[] rtfbytes = Encoding.ASCII.GetBytes(rtfString + "\0");
         dataTransfer.Add(DataTransferItem.Create(richTextFormat, rtfbytes));
@@ -244,6 +245,7 @@ public partial class RichTextBox
                    ));
             }
 
+            RefreshPageColors();   // DraftHawk: pasted black text shows light on a dark page
             destStartPar.CallRequestInlinesUpdate();
             //destEndPar.CallRequestTextLayoutInfoStart();
             //destEndPar.CallRequestTextLayoutInfoEnd();

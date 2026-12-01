@@ -13,6 +13,8 @@ public static class Theme
 {
     public static bool IsDark { get; private set; }
     public static bool IsHawkline { get; private set; }
+    /// <summary>The document page is dark (dark mode with "dark page in dark mode" on).</summary>
+    public static bool IsDarkPage { get; private set; }
 
     private static Color C(string hex) => Color.Parse(hex);
 
@@ -82,6 +84,9 @@ public static class Theme
                 acc = C("#9C85FF");
             }
         }
+
+        IsDarkPage = IsDark && s.DarkPageInDarkMode;
+        B("PageBg", IsDarkPage ? AvRichTextBox.PaperSurface.DarkPageBackground : Colors.White);
 
         B("Accent", acc);
         B("AccentHover", Blend(acc, IsDark ? Colors.White : Colors.Black, 0.12));

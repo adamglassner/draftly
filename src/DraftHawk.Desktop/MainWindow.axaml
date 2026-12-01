@@ -29,7 +29,7 @@
             <!-- 5: the page -->
             <Border x:Name="CanvasHost" Grid.Row="5" Background="{DynamicResource CanvasBg}" ClipToBounds="True">
                 <Border x:Name="PageFrame" HorizontalAlignment="Center" Margin="0,16,0,0" Width="816"
-                        Background="White" BoxShadow="0 3 14 0 #30000000" CornerRadius="2,2,0,0">
+                        Background="{DynamicResource PageBg}" BoxShadow="0 3 14 0 #30000000" CornerRadius="2,2,0,0">
                     <ContentControl x:Name="PageHost"/>
                 </Border>
             </Border>

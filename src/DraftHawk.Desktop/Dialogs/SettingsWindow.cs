@@ -95,6 +95,8 @@ public sealed class SettingsWindow : Window
             Sub("Theme"),
             Radios("theme", new[] { (ThemeMode.System, "Use system setting"), (ThemeMode.Light, "Light"), (ThemeMode.Dark, "Dark") }, S.Theme,
                 v => { S.Theme = v; SettingsService.Commit(); }),
+            Check("Dark page in dark mode (documents still save and print black on white)", S.DarkPageInDarkMode,
+                v => { S.DarkPageInDarkMode = v; SettingsService.Commit(); }),
             Sub("Interface"),
             Radios("ui", new[]
             {
