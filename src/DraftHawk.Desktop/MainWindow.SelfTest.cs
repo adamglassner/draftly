@@ -138,8 +138,9 @@ public partial class MainWindow
             box.InsertParagraphBreak();
             box.InsertTextAtCaret("A list item");
             await Settle();
+            var before = box.DescribeParagraphs();
             ToggleList("bullet");
-            Expect("bullets", box.CurrentListKind() == "bullet", box.CurrentListKind() ?? "none");
+            Expect("bullets", box.CurrentListKind() == "bullet", (box.CurrentListKind() ?? "none") + " | before: " + before + " | after: " + box.DescribeParagraphs());
             ToggleList("number");
             Expect("numbering", box.CurrentListKind() == "number", box.CurrentListKind() ?? "none");
             ToggleList("number");

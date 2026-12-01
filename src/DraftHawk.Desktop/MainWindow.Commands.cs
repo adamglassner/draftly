@@ -299,7 +299,8 @@ public partial class MainWindow
             }
             string? font = (_tab.Box.GetRunFormat(Inline.FontFamilyProperty) as FontFamily)?.Name;
             foreach (var box in _fontBoxes) { box.SelectedItem = font != null && FontNames.Contains(font) ? font : null; box.PlaceholderText = font ?? ""; }
-            string size = _tab.Box.GetRunFormat(Inline.FontSizeProperty) is double px ? FormatPoints(px * 72 / 96) : "";
+            double sizePx = _tab.Box.GetRunFormat(Inline.FontSizeProperty) is double px ? px : _tab.Box.CurrentParagraphLook().Size;
+            string size = sizePx > 0 ? FormatPoints(sizePx * 72 / 96) : "";
             foreach (var box in _sizeBoxes) box.Text = size;
             foreach (var u in _stateUpdaters) u();
         }

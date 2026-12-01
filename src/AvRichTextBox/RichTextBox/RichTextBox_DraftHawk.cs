@@ -216,4 +216,9 @@ public partial class RichTextBox
     }
 
     private void OnDocumentSelectionChanged(TextRange _) => documentSelectionChanged?.Invoke();
+
+    /// <summary>For the self-test's failure messages: the selection and each paragraph's range.</summary>
+    public string DescribeParagraphs() =>
+        $"sel {FlowDoc.Selection.Start}+{FlowDoc.Selection.Length}; selected {FlowDoc.GetSelectedParagraphs.Count}; " +
+        string.Join(" ", FlowDoc.AllParagraphs.Select(p => $"[{p.StartInDoc}-{p.EndInDoc} '{p.Text.Replace("\r", "")}' list='{p.ListMarker}' al={p.TextAlignment}]"));
 }
