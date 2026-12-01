@@ -108,7 +108,7 @@ public partial class MainWindow
         if (m.InputGesture != null) n.Gesture = m.InputGesture;
         if (m.ToggleType != MenuItemToggleType.None)
         {
-            n.ToggleType = m.ToggleType == MenuItemToggleType.Radio ? NativeMenuItemToggleType.Radio : NativeMenuItemToggleType.CheckBox;
+            n.ToggleType = m.ToggleType;
             n.IsChecked = m.IsChecked;
         }
         var children = m.Items.OfType<object>().Where(c => c is MenuItem or Separator).ToList();
