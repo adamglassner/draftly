@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -201,25 +202,38 @@ public sealed class SettingsWindow : Window
         sp.Children.Add(themes);
         sp.Children.Add(Hint("Follow system matches Windows' app mode (Settings › Personalization › Colors) and switches automatically when you change it."));
 
-        sp.Children.Add(H("Accent colour"));
+        sp.Children.Add(H("Accent color"));
         var accents = new WrapPanel();
-        foreach (var a in ThemeManager.Accents)
+        var ui = S.Interface;
+        // "Default" first: half Indigo, half Hawkline purple, since it follows the interface.
+        var choices = new List<(string Name, Brush Fill, string Tip)>
         {
-            var color = ThemeManager.IsDark ? a.Dark : a.Light;
+            (ThemeManager.DefaultAccent, DefaultSwatch(), "Default: purple in Hawkline, Indigo in Ribbon and Classic"),
+        };
+        foreach (var a in ThemeManager.Accents)
+            choices.Add((a.Name, new SolidColorBrush(ThemeManager.IsDark ? a.Dark : a.Light), a.Name));
+        foreach (var (accentName, fill, tip) in choices)
+        {
+            bool selected = S.Accent == accentName;
             var swatch = new Button
             {
                 Style = (Style)FindResource("SwatchButton"),
                 Width = 40, Height = 40, Margin = new Thickness(3, 3, 11, 11),
-                ToolTip = a.Name, Background = new SolidColorBrush(color), BorderThickness = new Thickness(S.Accent == a.Name ? 3 : 1),
+                ToolTip = tip, Background = fill, BorderThickness = new Thickness(selected ? 3 : 1),
             };
-            swatch.SetResourceReference(BorderBrushProperty, S.Accent == a.Name ? "Text" : "ControlBorder");
-            if (S.Accent == a.Name)
-                swatch.Content = new TextBlock { Style = (Style)FindResource("Icon"), Text = "", Foreground = ThemeManager.IsDark ? Brushes.Black : Brushes.White };
-            var name = a.Name;
+            AutomationProperties.SetName(swatch, accentName);
+            swatch.SetResourceReference(BorderBrushProperty, selected ? "Text" : "ControlBorder");
+            if (selected)
+                swatch.Content = new TextBlock { Style = (Style)FindResource("Icon"), Text = "\uE73E", Foreground = ThemeManager.IsDark ? Brushes.Black : Brushes.White };
+            var name = accentName;
             swatch.Click += (_, _) => { S.Accent = name; Changed(); ShowPage("Appearance"); };
             accents.Children.Add(swatch);
         }
         sp.Children.Add(accents);
+        var current = ThemeManager.ResolveAccent(S.Accent, ui).Name;
+        sp.Children.Add(Hint(S.Accent == ThemeManager.DefaultAccent
+            ? $"Default uses each interface's own color: purple in Hawkline, Indigo in Ribbon and Classic (now {current})."
+            : $"{current} is used in every interface, including Hawkline."));
 
         sp.Children.Add(H("Document page"));
         sp.Children.Add(Card(
@@ -507,7 +521,7 @@ public sealed class SettingsWindow : Window
             new TextBlock { Text = "File formats", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) },
             Hint("Opens and saves Rich Text (.rtf), Markdown (.md) and plain text (.txt). Opens Word (.docx) documents for reading and editing; save them as .rtf, .md or .txt."),
             new TextBlock { Text = "Credits", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 4) },
-            Hint("Word import uses the Open XML SDK by Microsoft (MIT licence). Markdown uses Markdig by Alexandre Mutel (BSD 2-clause licence). Built with .NET 8 and WPF.")));
+            Hint("Word import uses the Open XML SDK by Microsoft (MIT license). Markdown uses Markdig by Alexandre Mutel (BSD 2-clause license). Built with .NET 8 and WPF.")));
         sp.Children.Add(Hint($"© 2026 Bytehawk Studio. Running on {Environment.OSVersion.VersionString}."));
         return sp;
     }
@@ -552,5 +566,20 @@ public sealed class SettingsWindow : Window
         var card = new Border { Child = panel };
         card.SetResourceReference(StyleProperty, "Card");
         return card;
+    }
+
+    /// <summary>The "Default" accent swatch: Indigo and Hawkline purple, split on the diagonal.</summary>
+    private static Brush DefaultSwatch()
+    {
+        var indigo = ThemeManager.Accents.First(a => a.Name == "Indigo");
+        var purple = ThemeManager.Accents.First(a => a.Name == "Purple");
+        Color i = ThemeManager.IsDark ? indigo.Dark : indigo.Light, p = ThemeManager.IsDark ? purple.Dark : purple.Light;
+        var b = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        b.GradientStops.Add(new GradientStop(i, 0));
+        b.GradientStops.Add(new GradientStop(i, 0.5));
+        b.GradientStops.Add(new GradientStop(p, 0.5));
+        b.GradientStops.Add(new GradientStop(p, 1));
+        b.Freeze();
+        return b;
     }
 }

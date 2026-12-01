@@ -6,7 +6,7 @@ using System.Windows.Shapes;
 
 namespace DraftHawk.Controls;
 
-/// <summary>DraftHawk's own line icons (drawn as vectors so they're sharp at any size and follow the theme's text colour).</summary>
+/// <summary>DraftHawk's own line icons (drawn as vectors so they're sharp at any size and follow the theme's text color).</summary>
 public static class Icons
 {
     /// <summary>Print preview: a page of text with a magnifying glass over it.</summary>
@@ -41,7 +41,7 @@ public static class Icons
             StrokeEndLineCap = PenLineCap.Round,
             StrokeLineJoin = PenLineJoin.Round,
         };
-        // Same colour as the text around it (menu, button, light or dark theme).
+        // Same color as the text around it (menu, button, light or dark theme).
         p.SetBinding(Shape.StrokeProperty, new Binding("(TextElement.Foreground)")
         {
             RelativeSource = new RelativeSource(RelativeSourceMode.Self),

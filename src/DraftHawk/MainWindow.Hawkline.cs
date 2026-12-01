@@ -269,9 +269,9 @@ public partial class MainWindow
         var textIcon = new Grid { Width = 18, Height = 20 };
         textIcon.Children.Add(new TextBlock { Text = "A", FontSize = 15, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, -1, 0, 0), FontFamily = new FontFamily("Segoe UI") });
         textIcon.Children.Add(_hawkTextSwatch);
-        row.Children.Add(ToolButton(textIcon, "Text colour", () => TextColor_Click(this, NoArgs)));
-        var textDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose text colour" };
-        AutomationName(textDrop, "Choose text colour");
+        row.Children.Add(ToolButton(textIcon, "Text color", () => TextColor_Click(this, NoArgs)));
+        var textDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose text color" };
+        AutomationName(textDrop, "Choose text color");
         textDrop.Click += TextColorDrop_Click;
         row.Children.Add(textDrop);
         _hawkHighlightSwatch = new Rectangle { Height = 4, VerticalAlignment = VerticalAlignment.Bottom, RadiusX = 1, RadiusY = 1, Fill = HighlightSwatch.Fill };
@@ -279,8 +279,8 @@ public partial class MainWindow
         hlIcon.Children.Add(new TextBlock { Style = (Style)FindResource("Icon"), Text = "", FontSize = 14, VerticalAlignment = VerticalAlignment.Top });
         hlIcon.Children.Add(_hawkHighlightSwatch);
         row.Children.Add(ToolButton(hlIcon, "Highlight", () => Highlight_Click(this, NoArgs)));
-        var hlDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose highlight colour" };
-        AutomationName(hlDrop, "Choose highlight colour");
+        var hlDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose highlight color" };
+        AutomationName(hlDrop, "Choose highlight color");
         hlDrop.Click += HighlightDrop_Click;
         row.Children.Add(hlDrop);
         row.Children.Add(Divider());

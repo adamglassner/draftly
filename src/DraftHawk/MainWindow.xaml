@@ -194,14 +194,14 @@
                                         <TextBlock FontFamily="{DynamicResource UiFont}" FontSize="14">x<Run Text="2" BaselineAlignment="Superscript" FontSize="9"/></TextBlock>
                                     </ToggleButton>
                                     <Rectangle Style="{StaticResource GroupDivider}" Margin="3,8"/>
-                                    <!-- Text colour -->
-                                    <Button Style="{StaticResource IconButton}" Click="TextColor_Click" ToolTip="Text colour">
+                                    <!-- Text color -->
+                                    <Button Style="{StaticResource IconButton}" Click="TextColor_Click" ToolTip="Text color">
                                         <Grid Width="18" Height="20">
                                             <TextBlock Text="A" FontFamily="{DynamicResource UiFont}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,-1,0,0"/>
                                             <Rectangle x:Name="TextColorSwatch" Height="4" VerticalAlignment="Bottom" RadiusX="1" RadiusY="1" Fill="#C00000"/>
                                         </Grid>
                                     </Button>
-                                    <Button x:Name="TextColorDrop" Style="{StaticResource ChevronButton}" Click="TextColorDrop_Click" ToolTip="Choose text colour"/>
+                                    <Button x:Name="TextColorDrop" Style="{StaticResource ChevronButton}" Click="TextColorDrop_Click" ToolTip="Choose text color"/>
                                     <!-- Highlight -->
                                     <Button Style="{StaticResource IconButton}" Click="Highlight_Click" ToolTip="Highlight">
                                         <Grid Width="18" Height="20">
@@ -209,7 +209,7 @@
                                             <Rectangle x:Name="HighlightSwatch" Height="4" VerticalAlignment="Bottom" RadiusX="1" RadiusY="1" Fill="#FFF200"/>
                                         </Grid>
                                     </Button>
-                                    <Button x:Name="HighlightDrop" Style="{StaticResource ChevronButton}" Click="HighlightDrop_Click" ToolTip="Choose highlight colour"/>
+                                    <Button x:Name="HighlightDrop" Style="{StaticResource ChevronButton}" Click="HighlightDrop_Click" ToolTip="Choose highlight color"/>
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

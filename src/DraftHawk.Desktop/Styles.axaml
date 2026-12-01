@@ -1,6 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- DraftHawk's look on top of Avalonia's Fluent theme. Colours come from Services/Theme.cs. -->
+    <!-- DraftHawk's look on top of Avalonia's Fluent theme. Colors come from Services/Theme.cs. -->
 
     <Style Selector="Window">
         <Setter Property="Background" Value="{DynamicResource WindowBg}"/>
@@ -91,7 +91,7 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
-    <!-- The File button: accent coloured, like the Windows app -->
+    <!-- The File button: accent colored, like the Windows app -->
     <Style Selector="Button.fileButton">
         <Setter Property="Background" Value="{DynamicResource Accent}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
@@ -216,5 +216,14 @@
         <Setter Property="Padding" Value="7,0,0,0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <!-- Accent color swatches in Settings keep their color when hovered -->
+    <Style Selector="Button.swatch:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+    </Style>
+    <Style Selector="Button.swatch:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}"/>
+        <Setter Property="Opacity" Value="0.85"/>
     </Style>
 </Styles>

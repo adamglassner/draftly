@@ -66,7 +66,7 @@ public partial class MainWindow
         LocationChanged += (_, _) => RibbonPopup.IsOpen = false;
         SizeChanged += (_, _) => SizeRibbonPopup();
 
-        // Using a command hides it again (unless the command opened a menu or colour picker: then the next click does).
+        // Using a command hides it again (unless the command opened a menu or color picker: then the next click does).
         RibbonBorder.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((_, _) => HideRibbonAfterCommand()), true);
         RibbonBorder.AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler((s, e) =>
         {
@@ -89,7 +89,7 @@ public partial class MainWindow
         }));
     }
 
-    /// <summary>Is a menu, list or colour picker (opened from the ribbon) showing?</summary>
+    /// <summary>Is a menu, list or color picker (opened from the ribbon) showing?</summary>
     private bool OtherPopupOpen()
     {
         var ribbonSource = PresentationSource.FromVisual(RibbonBorder);

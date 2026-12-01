@@ -93,9 +93,9 @@ public partial class MainWindow : Window
         try
         {
             doc.Language = XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag);
-            doc.ClearValue(TextElement.ForegroundProperty);   // follow the theme (see NormaliseAutomaticColour)
+            doc.ClearValue(TextElement.ForegroundProperty);   // follow the theme (see NormaliseAutomaticColor)
             doc.ClearValue(FlowDocument.BackgroundProperty);
-            DocumentService.NormaliseAutomaticColour(doc);
+            DocumentService.NormaliseAutomaticColor(doc);
             DocumentService.PushDownDecorations(doc.Blocks);
             DocumentService.FixHighlightContrast(DocumentService.Walk(doc.Blocks));
             DocumentService.ApplyLinkColors(doc, ThemeManager.IsDarkPage);
@@ -388,7 +388,7 @@ public partial class MainWindow : Window
         if (e.VerticalChange != 0 || e.ViewportHeightChange != 0) _statusTimer.Start();
     }
 
-    /// <summary>Clicking the grey area around the page puts the cursor at the nearest text, like a real page.</summary>
+    /// <summary>Clicking the gray area around the page puts the cursor at the nearest text, like a real page.</summary>
     private void EditorScroll_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (PageBorder.IsMouseOver) return;

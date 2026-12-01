@@ -7,17 +7,17 @@ using Avalonia.Styling;
 namespace AvRichTextBox;
 
 /// <summary>
-/// The page the document is shown on: white with black text, or (DraftHawk's "dark page in dark mode") dark grey
+/// The page the document is shown on: white with black text, or (DraftHawk's "dark page in dark mode") dark gray
 /// with light text, like the Windows app.
 /// </summary>
 /// <remarks>
 /// The document paragraphs (EditableParagraph) derive from TextBlock. A theme that sets the TextBlock foreground
 /// through a style wins over the foreground inherited from the RichTextBox, so a style that sits closer to the
-/// paragraph sets the page's text colour for runs without their own colour.
+/// paragraph sets the page's text color for runs without their own color.
 ///
-/// Most documents store their ordinary text as explicit black, and editing copies a run's colour onto new text.
-/// So on the dark page, "automatic" text (black, or no colour) and default blue links are shown in two reserved
-/// colours, and turned back into black and blue whenever the document is saved, copied or printed. Text on a light
+/// Most documents store their ordinary text as explicit black, and editing copies a run's color onto new text.
+/// So on the dark page, "automatic" text (black, or no color) and default blue links are shown in two reserved
+/// colors, and turned back into black and blue whenever the document is saved, copied or printed. Text on a light
 /// highlight stays black so it can still be read.
 /// </remarks>
 public static class PaperSurface
@@ -33,11 +33,11 @@ public static class PaperSurface
 
     public static void ApplyBlackOnWhite(this RichTextBox richTextBox) => richTextBox.SetPageColors(dark: false);
 
-    /// <summary>Is this the colour automatic text is shown in on the dark page?</summary>
+    /// <summary>Is this the color automatic text is shown in on the dark page?</summary>
     public static bool IsDarkPageText(IBrush? b) => b is ISolidColorBrush s && s.Color == DarkPageText;
     public static bool IsDarkPageLink(IBrush? b) => b is ISolidColorBrush s && s.Color == DarkPageLink;
 
-    /// <summary>The colour a run really has (what's saved and printed): black and blue instead of the dark page's colours.</summary>
+    /// <summary>The color a run really has (what's saved and printed): black and blue instead of the dark page's colors.</summary>
     public static IBrush ToPaper(IBrush? b) =>
         b == null || IsDarkPageText(b) ? Brushes.Black : IsDarkPageLink(b) ? Brushes.Blue : b;
 
@@ -63,7 +63,7 @@ public static class PaperSurface
         box.FlowDocument.SelectionBrush = dark ? DarkSelection : Brushes.LightSteelBlue;
 
         // A new style each time: changing the setter of a style that's already applied doesn't reach the paragraphs
-        // (list bullets kept their old colour).
+        // (list bullets kept their old color).
         if (box.PaperStyle != null) box.Styles.Remove(box.PaperStyle);
         box.PaperStyle = new Style(x => x.OfType<ItemsControl>().Name("DocIC").Descendant().Is<TextBlock>());
         box.PaperStyle.Setters.Add(new Setter(TextBlock.ForegroundProperty, text));

@@ -72,7 +72,7 @@ public partial class MainWindow : FindReplaceWindow.IHost
     private void ClipboardBusy(Exception ex) =>
         MessageDialog.Show(this, "Clipboard", "The clipboard is being used by another program. Try again in a moment.\n\n" + ex.Message, MessageDialog.Kind.Warning);
 
-    /// <summary>Paste, then turn pasted black text into "automatic" colour so it stays readable in dark mode.</summary>
+    /// <summary>Paste, then turn pasted black text into "automatic" color so it stays readable in dark mode.</summary>
     private void PasteSmart()
     {
         try

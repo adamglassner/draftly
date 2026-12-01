@@ -323,7 +323,7 @@ public partial class MainWindow
         ActivateTab(_tabs[i]);
     }
 
-    /// <summary>Closes a tab, asking to save first. Returns false if the user cancelled.</summary>
+    /// <summary>Closes a tab, asking to save first. Returns false if the user canceled.</summary>
     private bool CloseTab(DocTab t, bool ask = true)
     {
         if (t == null) return true;
@@ -558,7 +558,7 @@ public partial class MainWindow
 
     private bool _skipClosePrompts;   // the user already answered them (closing for an update)
 
-    /// <summary>Asks about every tab with unsaved changes (unless they're kept for next time). False if the user cancelled.</summary>
+    /// <summary>Asks about every tab with unsaved changes (unless they're kept for next time). False if the user canceled.</summary>
     private bool ConfirmCloseAll()
     {
         if (S.KeepUnsavedOnClose) return true;

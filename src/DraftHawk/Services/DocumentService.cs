@@ -242,13 +242,13 @@ public static class DocumentService
     private static readonly SolidColorBrush DarkLinkBrush = FrozenBrush(0x6C, 0xB4, 0xFF);
     private static SolidColorBrush FrozenBrush(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
 
-    /// <summary>Gives links a colour that's readable on the current page (blue on white, light blue on the dark page).</summary>
+    /// <summary>Gives links a color that's readable on the current page (blue on white, light blue on the dark page).</summary>
     public static void ApplyLinkColors(FlowDocument doc, bool darkPage)
     {
         foreach (var h in Walk(doc.Blocks).OfType<Hyperlink>())
         {
             h.Foreground = darkPage ? DarkLinkBrush : PrintLinkBrush;
-            // Text inside the link that was saved with the link colour shouldn't override it.
+            // Text inside the link that was saved with the link color shouldn't override it.
             foreach (var r in DescendantRuns(h.Inlines))
                 if (r.Foreground is SolidColorBrush b && r.ReadLocalValue(TextElement.ForegroundProperty) != DependencyProperty.UnsetValue && b.Color.B > 0x90 && b.Color.R < 0x70)
                     r.ClearValue(TextElement.ForegroundProperty);
@@ -293,7 +293,7 @@ public static class DocumentService
     // ------------------------------------------------------------------ helpers
 
     /// <summary>
-    /// Underline/strikethrough as WPF's own built-in collections. WPF's RTF writer only recognises those,
+    /// Underline/strikethrough as WPF's own built-in collections. WPF's RTF writer only recognizes those,
     /// so building new collections would silently lose the formatting when saving.
     /// </summary>
     public static TextDecorationCollection Decorations(bool underline, bool strike)
@@ -333,10 +333,10 @@ public static class DocumentService
     }
 
     /// <summary>
-    /// After loading a file, text that is explicitly black is really "automatic" colour in most RTF
+    /// After loading a file, text that is explicitly black is really "automatic" color in most RTF
     /// files. Clearing it lets the text follow the theme, so it stays readable on a dark page.
     /// </summary>
-    public static void NormaliseAutomaticColour(FlowDocument doc)
+    public static void NormaliseAutomaticColor(FlowDocument doc)
     {
         foreach (var el in Walk(doc.Blocks))
         {

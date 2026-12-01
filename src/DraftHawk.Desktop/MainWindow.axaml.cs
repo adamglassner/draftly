@@ -83,7 +83,7 @@ public partial class MainWindow : Window
         };
     }
 
-    /// <summary>Binds a property to one of the theme's colours, so it follows light/dark and Hawkline.</summary>
+    /// <summary>Binds a property to one of the theme's colors, so it follows light/dark and Hawkline.</summary>
     internal static T Res<T>(T target, AvaloniaProperty property, string key) where T : AvaloniaObject
     {
         target.Bind(property, Application.Current!.GetResourceObservable(key));
@@ -160,7 +160,7 @@ public partial class MainWindow : Window
         return true;
     }
 
-    /// <summary>Closes a tab, asking to save first. False if the user cancelled.</summary>
+    /// <summary>Closes a tab, asking to save first. False if the user canceled.</summary>
     public async Task<bool> CloseTab(DocTab tab)
     {
         if (tab.Dirty)
@@ -182,7 +182,7 @@ public partial class MainWindow : Window
         ActivateTab(_tabs[(_tabs.IndexOf(_tab) + dir + _tabs.Count) % _tabs.Count]);
     }
 
-    /// <summary>"Save changes to …?" Returns false if the user cancelled.</summary>
+    /// <summary>"Save changes to …?" Returns false if the user canceled.</summary>
     private async Task<bool> ConfirmDiscard(DocTab tab)
     {
         var answer = await MessageDialog.Ask(this, "DraftHawk", $"Do you want to save changes to {tab.Name}?",

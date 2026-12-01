@@ -139,7 +139,7 @@
         </Setter>
     </Style>
 
-    <!-- Colour swatch: always shows its own colour; hover/focus draws a ring instead of repainting it -->
+    <!-- Color swatch: always shows its own color; hover/focus draws a ring instead of repainting it -->
     <Style x:Key="SwatchButton" TargetType="Button">
         <Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -254,7 +254,7 @@
         <Setter Property="FontSize" Value="16"/>
     </Style>
 
-    <!-- Narrow chevron button used beside colour buttons -->
+    <!-- Narrow chevron button used beside color buttons -->
     <Style x:Key="ChevronButton" TargetType="Button" BasedOn="{StaticResource FlatBase}">
         <Setter Property="Width" Value="18"/>
         <Setter Property="Height" Value="34"/>
@@ -959,7 +959,7 @@
         </Setter>
     </Style>
 
-    <!-- ========== Small labelled field used in dialogs ========== -->
+    <!-- ========== Small labeled field used in dialogs ========== -->
     <Style x:Key="FieldLabel" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>

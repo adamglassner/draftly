@@ -33,6 +33,17 @@ public partial class MainWindow
             var accent = (Color)FindResource("AccentColor");
             Assert(accent == (ThemeManager.IsDark ? Color.FromRgb(0x9C, 0x85, 0xFF) : Color.FromRgb(0x5B, 0x3F, 0xD9)), $"accent is {accent}, not Hawkline purple");
 
+            // The accent you choose applies in Hawkline too (it used to be stuck on purple).
+            var oldAccent = S.Accent;
+            foreach (var name in new[] { "Teal", "Rose", "Indigo" })
+            {
+                S.Accent = name; SettingsService.Commit(); await Settle(100);
+                var want = ThemeManager.Accents.First(a => a.Name == name);
+                var got = (Color)FindResource("AccentColor");
+                Assert(got == (ThemeManager.IsDark ? want.Dark : want.Light), $"Hawkline ignored the {name} accent (it's {got})");
+            }
+            S.Accent = oldAccent; SettingsService.Commit(); await Settle(100);
+
             // The sidebar lists the open documents, and clicking one switches to it.
             TypeText("first document");
             NewTab();
@@ -75,7 +86,7 @@ public partial class MainWindow
                 mi.ApplyTemplate();
                 Assert(mi.Template?.FindName("bd", mi) != null, $"\"{mi.Header}\" in the … menu uses Windows' plain menu style");
                 Assert(mi.Foreground is SolidColorBrush fg && fg.Color == ((SolidColorBrush)FindResource(mi.IsEnabled ? "Text" : "TextDisabled")).Color,
-                    $"\"{mi.Header}\" in the … menu has the wrong text colour");
+                    $"\"{mi.Header}\" in the … menu has the wrong text color");
             }
             if (_shotDir != null)
             {

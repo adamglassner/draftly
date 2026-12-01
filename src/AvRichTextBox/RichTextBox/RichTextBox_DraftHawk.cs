@@ -48,7 +48,7 @@ public partial class RichTextBox
         _ => false,
     };
 
-    /// <summary>Applies a run property (font, size, colour, highlight) to the selection, or to what's typed next.</summary>
+    /// <summary>Applies a run property (font, size, color, highlight) to the selection, or to what's typed next.</summary>
     public void ApplyRunFormat(AvaloniaProperty property, object value) => FlowDoc.ApplyFormattingOrTypingFormat(property, value);
 
     /// <summary>The selection's (or caret's) value of a run property, or null when the selection is mixed.</summary>
@@ -265,10 +265,10 @@ public partial class RichTextBox
         if (dark) ToScreenColors(); else ToPaperColors();
     }
 
-    /// <summary>After loading, pasting, undoing or a colour change: show any new black text in the dark page's colour.</summary>
+    /// <summary>After loading, pasting, undoing or a color change: show any new black text in the dark page's color.</summary>
     public void RefreshPageColors() { if (DarkPage) ToScreenColors(); }
 
-    /// <summary>Runs something (saving, copying) with the document's real colours, then goes back to the dark page.</summary>
+    /// <summary>Runs something (saving, copying) with the document's real colors, then goes back to the dark page.</summary>
     public void WithPaperColors(Action action)
     {
         if (!DarkPage) { action(); return; }

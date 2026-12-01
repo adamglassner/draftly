@@ -230,14 +230,14 @@ public partial class MainWindow
         row.Children.Add(ToolToggle(sup, "Superscript (Ctrl+Shift+=)", SuperBtn, Superscript_Click));
         row.Children.Add(Divider());
 
-        // Text colour and highlight: the button applies the last colour, the arrow picks another.
+        // Text color and highlight: the button applies the last color, the arrow picks another.
         _classicTextSwatch = new Rectangle { Height = 4, VerticalAlignment = VerticalAlignment.Bottom, RadiusX = 1, RadiusY = 1, Fill = TextColorSwatch.Fill };
         var textIcon = new Grid { Width = 18, Height = 20 };
         textIcon.Children.Add(new TextBlock { Text = "A", FontSize = 15, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, -1, 0, 0), FontFamily = new FontFamily("Segoe UI") });
         textIcon.Children.Add(_classicTextSwatch);
-        row.Children.Add(ToolButton(textIcon, "Text colour", () => TextColor_Click(this, NoArgs)));
-        _classicTextDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose text colour" };
-        AutomationName(_classicTextDrop, "Choose text colour");
+        row.Children.Add(ToolButton(textIcon, "Text color", () => TextColor_Click(this, NoArgs)));
+        _classicTextDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose text color" };
+        AutomationName(_classicTextDrop, "Choose text color");
         _classicTextDrop.Click += TextColorDrop_Click;
         row.Children.Add(_classicTextDrop);
 
@@ -246,8 +246,8 @@ public partial class MainWindow
         hlIcon.Children.Add(new TextBlock { Style = (Style)FindResource("Icon"), Text = "", FontSize = 14, VerticalAlignment = VerticalAlignment.Top });
         hlIcon.Children.Add(_classicHighlightSwatch);
         row.Children.Add(ToolButton(hlIcon, "Highlight", () => Highlight_Click(this, NoArgs)));
-        _classicHighlightDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose highlight colour" };
-        AutomationName(_classicHighlightDrop, "Choose highlight colour");
+        _classicHighlightDrop = new Button { Style = (Style)FindResource("ChevronButton"), ToolTip = "Choose highlight color" };
+        AutomationName(_classicHighlightDrop, "Choose highlight color");
         _classicHighlightDrop.Click += HighlightDrop_Click;
         row.Children.Add(_classicHighlightDrop);
         var clear = new Grid();
@@ -482,8 +482,8 @@ public partial class MainWindow
         format.Items.Add(new Separator());
         format.Items.Add(Item("_Grow font", () => StepFont(+1), "Ctrl+Shift+>"));
         format.Items.Add(Item("Shrin_k font", () => StepFont(-1), "Ctrl+Shift+<"));
-        format.Items.Add(Item("Text _colour…", () => TextColorDrop_Click(_classicTextDrop, NoArgs)));
-        format.Items.Add(Item("_Highlight colour…", () => HighlightDrop_Click(_classicHighlightDrop, NoArgs)));
+        format.Items.Add(Item("Text _color…", () => TextColorDrop_Click(_classicTextDrop, NoArgs)));
+        format.Items.Add(Item("_Highlight color…", () => HighlightDrop_Click(_classicHighlightDrop, NoArgs)));
         format.Items.Add(Item("Clea_r formatting", ClearFormatting, "Ctrl+Space"));
         format.Items.Add(new Separator());
         format.Items.Add(Sub("_Align",

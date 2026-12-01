@@ -18,7 +18,10 @@ public sealed class AppSettings
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     /// <summary>Hawkline (the Bytehawk sidebar, the default since 5.0), Ribbon (Home/View tabs) or Classic (menu bar + toolbars).</summary>
     public InterfaceStyle Interface { get; set; } = InterfaceStyle.Hawkline;
-    public string Accent { get; set; } = "Indigo";
+    /// <summary>An accent name from ThemeManager.Accents, or "Default" (Indigo for Ribbon and Classic, purple for Hawkline).</summary>
+    public string Accent { get; set; } = "Default";
+    /// <summary>Set once "Default" exists (5.3): before that, everyone who never chose had "Indigo" saved.</summary>
+    public bool AccentDefaultAdded { get; set; }
     public bool DarkPageInDarkMode { get; set; } = true;
     public bool ShowRibbonLabels { get; set; } = true;
     public double UiScale { get; set; } = 1.0;
@@ -165,6 +168,13 @@ public static class SettingsService
     private static void Sanitize(AppSettings s)
     {
         s.RecentFiles ??= new();
+        // 5.3 added "Default" (each interface's own accent). Before it, untouched settings said "Indigo",
+        // which kept Hawkline's purple only because Hawkline ignored the accent. Keep their look the same.
+        if (!s.AccentDefaultAdded)
+        {
+            if (string.IsNullOrEmpty(s.Accent) || s.Accent == "Indigo") s.Accent = ThemeManager.DefaultAccent;
+            s.AccentDefaultAdded = true;
+        }
         s.DefaultZoom = Math.Clamp(s.DefaultZoom, 10, 500);
         s.DefaultFontSize = Math.Clamp(s.DefaultFontSize, 1, 1638);
         s.AutoRecoveryMinutes = Math.Clamp(s.AutoRecoveryMinutes, 1, 60);

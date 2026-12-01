@@ -24,7 +24,7 @@ Choose your interface in **Settings › Appearance › Interface** (or the View 
 - **Markdown (.md) files:** open formatted, switch to the source text, save back as Markdown
 - **Default app:** make DraftHawk the app that opens .rtf (and .txt / .md) files, from Settings › Files and saving
 - **Clipboard:** Cut, Copy, Paste, Paste special (formatted, plain text or picture)
-- **Font:** font and size, Bold, Italic, Underline, Strikethrough, Subscript, Superscript, text colour (with custom colours), highlight, Grow/Shrink, Clear formatting
+- **Font:** font and size, Bold, Italic, Underline, Strikethrough, Subscript, Superscript, text color (with custom colors), highlight, Grow/Shrink, Clear formatting
 - **Paragraph:** bullets and numbering (several styles), alignment, line spacing, indents, a Paragraph settings dialog, and indent markers you can drag on the ruler
 - **Insert:** pictures, date and time (F5 for the current time), tables (add or delete rows and columns), symbols, horizontal lines, page breaks, text from another file
 - **Editing:** Find, Replace (match case, whole word, direction, wrap around), Select all
@@ -32,7 +32,7 @@ Choose your interface in **Settings › Appearance › Interface** (or the View 
 - **View:** zoom slider (10–500%), ruler, status bar (page, line, word and character count, line endings), word wrap (none, window or ruler), formatting marks
 - **Formats:** RTF (native), Markdown and plain text (UTF-8, UTF-8 with BOM, ANSI, UTF-16). Word `.docx` files open through Microsoft's Open XML SDK; save them as RTF or TXT. DraftHawk never overwrites a `.docx`.
 - **Safety:** asks to save before closing or opening another document, auto-recovery after a crash or power cut, saves are crash-safe (write then swap), optional `.bak` backup copies
-- **Settings:** theme, seven accent colours, dark or white page in Dark mode, default font, units, default zoom, spell check, page defaults, auto-recovery interval, text encoding, recent-file count, window memory, reopen last document, a full shortcut list, and more. Every change applies immediately.
+- **Settings:** theme, seven accent colors, dark or white page in Dark mode, default font, units, default zoom, spell check, page defaults, auto-recovery interval, text encoding, recent-file count, window memory, reopen last document, a full shortcut list, and more. Every change applies immediately.
 
 **Classic interface**
 

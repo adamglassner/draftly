@@ -201,8 +201,8 @@ public partial class MainWindow
         return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
     }
 
-    /// <summary>Colours from an RTF colour table that are actually used for text (\cfN) and are light.</summary>
-    private static List<string> LightTextColoursInRtf(string rtf)
+    /// <summary>Colors from an RTF color table that are actually used for text (\cfN) and are light.</summary>
+    private static List<string> LightTextColorsInRtf(string rtf)
     {
         var table = new List<Color?>();
         var m = System.Text.RegularExpressions.Regex.Match(rtf, @"\{\\colortbl\s*(.*?)\}", System.Text.RegularExpressions.RegexOptions.Singleline);
@@ -355,7 +355,7 @@ public partial class MainWindow
         SelectFirst("DraftHawk self-test heading");
         Assert(Prop(TextElement.FontWeightProperty) is FontWeight fw && fw.ToOpenTypeWeight() >= 600, $"{where}: heading isn't bold");
         Assert(Prop(TextElement.FontSizeProperty) is double fs && Math.Abs(DocumentService.DipsToPoints(fs) - 20) < 0.6, $"{where}: heading size is {Prop(TextElement.FontSizeProperty)}");
-        Assert(Prop(TextElement.ForegroundProperty) is SolidColorBrush red && red.Color.R == 0xC0 && red.Color.G == 0 && red.Color.B == 0, $"{where}: heading colour lost ({Prop(TextElement.ForegroundProperty)})");
+        Assert(Prop(TextElement.ForegroundProperty) is SolidColorBrush red && red.Color.R == 0xC0 && red.Color.G == 0 && red.Color.B == 0, $"{where}: heading color lost ({Prop(TextElement.ForegroundProperty)})");
         Assert(Prop(Paragraph.TextAlignmentProperty) is TextAlignment ta && ta == TextAlignment.Center, $"{where}: heading isn't centered");
         Assert(Prop(TextElement.FontFamilyProperty) is FontFamily ff && ff.Source.Contains("Georgia"), $"{where}: heading font lost ({Prop(TextElement.FontFamilyProperty)})");
 
@@ -458,7 +458,7 @@ public partial class MainWindow
                 Assert(Contrast(hb.Color, hf.Color) >= 4.5, $"highlighted \"{run.Text}\" is hard to read ({Contrast(hb.Color, hf.Color):0.0}:1)");
         }
 
-        // The editor really uses those colours.
+        // The editor really uses those colors.
         Assert(Editor.Foreground is SolidColorBrush ef && ef.Color == Res("PageText"), "the editor text doesn't follow the theme");
         Assert(PageBorder.Background is SolidColorBrush pb && pb.Color == Res("PageBg"), "the page background doesn't follow the theme");
     }
@@ -487,12 +487,12 @@ public partial class MainWindow
         var path = Path.Combine(_testDir, "dark.rtf");
         DocumentService.Save(Editor.Document, path, DocFormat.Rtf);
         var doc = DocumentService.LoadRtf(path);
-        // Check every run that the user didn't colour.
+        // Check every run that the user didn't color.
         foreach (var run in DocumentService.Walk(doc.Blocks).OfType<Run>())
         {
             if (run.Text.Contains("heading")) continue;   // deliberately red
             if (run.Foreground is SolidColorBrush b)
-                Assert(Luminance(b.Color) < 0.2, $"\"{run.Text}\" was saved in a light colour ({b.Color}) while in Dark mode");
+                Assert(Luminance(b.Color) < 0.2, $"\"{run.Text}\" was saved in a light color ({b.Color}) while in Dark mode");
         }
         Assert(Editor.Foreground is SolidColorBrush f && Luminance(f.Color) > 0.6, "after saving, the on-screen text isn't light again");
         S.Theme = ThemeMode.Light;
@@ -669,8 +669,8 @@ public partial class MainWindow
         CopySelection();
         var rtf = Clipboard.GetData(DataFormats.Rtf) as string ?? "";
         Assert(rtf.StartsWith("{\\rtf"), "Copy didn't put RTF on the clipboard");
-        var light = LightTextColoursInRtf(rtf);
-        Assert(light.Count == 0, "Copy in Dark mode gave text the colour(s) " + string.Join(", ", light) + ". RTF: " + rtf[..Math.Min(rtf.Length, 900)]);
+        var light = LightTextColorsInRtf(rtf);
+        Assert(light.Count == 0, "Copy in Dark mode gave text the color(s) " + string.Join(", ", light) + ". RTF: " + rtf[..Math.Min(rtf.Length, 900)]);
         S.Theme = ThemeMode.Light; SettingsService.Commit(); await Settle();
     }
 
@@ -741,7 +741,7 @@ public partial class MainWindow
             Assert(got.HasValue && Math.Abs(got.Value - want) < 0.12, $"\"{para}\" has line spacing {got}, expected {want}");
         }
         SelectFirst("blue");
-        Assert(Prop(TextElement.ForegroundProperty) is SolidColorBrush blue && blue.Color == Color.FromRgb(0, 0, 255), "colour from WordPad RTF lost");
+        Assert(Prop(TextElement.ForegroundProperty) is SolidColorBrush blue && blue.Color == Color.FromRgb(0, 0, 255), "color from WordPad RTF lost");
         Assert(Prop(TextElement.FontWeightProperty) is FontWeight w && w == FontWeights.Bold, "bold from WordPad RTF lost");
 
         // Copy keeps sub/superscript for other apps too.
@@ -812,7 +812,7 @@ public partial class MainWindow
         Assert(Prop(Paragraph.TextAlignmentProperty) is TextAlignment ta && ta == TextAlignment.Center, "Word alignment lost");
         SelectFirst("blue italic");
         Assert(Prop(TextElement.FontStyleProperty) is FontStyle st && st == FontStyles.Italic, "Word italic lost");
-        Assert(Prop(TextElement.ForegroundProperty) is SolidColorBrush c && c.Color == Color.FromRgb(0x00, 0x70, 0xC0), "Word colour lost");
+        Assert(Prop(TextElement.ForegroundProperty) is SolidColorBrush c && c.Color == Color.FromRgb(0x00, 0x70, 0xC0), "Word color lost");
         Assert(DocumentService.Walk(Editor.Document.Blocks).OfType<Table>().Any(), "Word table lost");
         Assert(DocText().Contains("B1"), "Word table text lost");
         HideInfo();
@@ -966,7 +966,20 @@ public partial class MainWindow
         Assert(S.Interface == InterfaceStyle.Hawkline, "Reset didn't restore the Hawkline interface (the default since 5.0)");
         S.SpellCheck = false; S.AutoRecovery = false; S.Interface = InterfaceStyle.Ribbon; SettingsService.Commit();
         await Settle();
-        Assert(S.DefaultFontFamily == "Calibri" && S.Accent == "Indigo", "Reset didn't restore defaults");
+        Assert(S.DefaultFontFamily == "Calibri" && S.Accent == ThemeManager.DefaultAccent, "Reset didn't restore defaults");
+        Assert((Color)FindResource("AccentColor") == ThemeManager.Accents[0].Light, "Default accent in the ribbon isn't Indigo");
+        // Settings from before 5.3 that never chose an accent said "Indigo": they become "Default" (Hawkline keeps
+        // its purple). A choice made after 5.3 stays.
+        File.WriteAllText(SettingsService.FilePath, "{ \"Accent\": \"Indigo\", \"Interface\": \"Ribbon\" }");
+        SettingsService.Load();
+        Assert(S.Accent == ThemeManager.DefaultAccent && S.AccentDefaultAdded, $"old settings' accent became {S.Accent}, not Default");
+        File.WriteAllText(SettingsService.FilePath, "{ \"Accent\": \"Indigo\", \"AccentDefaultAdded\": true, \"Interface\": \"Ribbon\" }");
+        SettingsService.Load();
+        Assert(S.Accent == "Indigo", "a chosen Indigo accent was changed");
+        File.WriteAllText(SettingsService.FilePath, "{ \"Accent\": \"Teal\", \"Interface\": \"Ribbon\" }");
+        SettingsService.Load();
+        Assert(S.Accent == "Teal", "a chosen Teal accent was changed");
+        S.Accent = ThemeManager.DefaultAccent;
         // A damaged settings file must not stop DraftHawk from starting.
         File.WriteAllText(SettingsService.FilePath, "{ not json");
         SettingsService.Load();

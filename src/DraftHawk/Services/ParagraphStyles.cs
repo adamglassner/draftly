@@ -9,7 +9,7 @@ public enum ParaStyle { Normal, Title, Heading1, Heading2, Heading3, Quote, Code
 /// <summary>
 /// Paragraph styles (headings, quote, code). They're stored as ordinary formatting (size, bold,
 /// spacing, a left border), so they save in RTF and look right in WordPad and Word. DraftHawk
-/// recognises them again when a file is reopened.
+/// recognizes them again when a file is reopened.
 /// </summary>
 public static class ParagraphStyles
 {
@@ -33,7 +33,7 @@ public static class ParagraphStyles
 
     public static string NameOf(ParaStyle s) => All.First(a => a.Style == s).Name;
 
-    /// <summary>Applies a style to a paragraph. Character formatting other than size/weight (bold inside a heading, colour, italic) is kept.</summary>
+    /// <summary>Applies a style to a paragraph. Character formatting other than size/weight (bold inside a heading, color, italic) is kept.</summary>
     public static void Apply(Paragraph p, ParaStyle style)
     {
         // Start from Normal: clear what the styles set.

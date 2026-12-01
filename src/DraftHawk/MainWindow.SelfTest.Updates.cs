@@ -109,7 +109,7 @@ public partial class MainWindow
         Assert(File.Exists(Path.Combine(folder, "notes.old")), "clean-up removed a file DraftHawk didn't make");
 
         File.WriteAllText(Path.Combine(folder, "unins000.exe"), "");
-        Assert(UpdateService.DetectKind(folder) == UpdateService.InstallKind.Setup, "an installed DraftHawk wasn't recognised");
+        Assert(UpdateService.DetectKind(folder) == UpdateService.InstallKind.Setup, "an installed DraftHawk wasn't recognized");
         return Task.CompletedTask;
     }
 
@@ -162,7 +162,7 @@ public partial class MainWindow
         host.UpdateLayout();
         var paths = FindVisuals<System.Windows.Shapes.Path>(host).ToList();
         Assert(paths.Count >= 8, $"icon has {paths.Count} shapes");
-        Assert(paths.All(p => p.Stroke != null), "icon shapes don't follow the text colour");
+        Assert(paths.All(p => p.Stroke != null), "icon shapes don't follow the text color");
         Assert(Math.Abs(icon.ActualWidth - 32) < 0.5, $"icon is {icon.ActualWidth} wide");
         await Settle();
     }
@@ -175,7 +175,7 @@ public partial class MainWindow
         var both = UpdateService.Parse(Release("Draftly-99.0.0-Setup.exe", "DraftHawk-99.0.0-Setup.exe", "Draftly-99.0.0-win-x64.zip", "DraftHawk-99.0.0-win-x64.zip"));
         Assert(both.Setup.Name == "DraftHawk-99.0.0-Setup.exe" && both.Zip.Name == "DraftHawk-99.0.0-win-x64.zip", "the new-name downloads weren't preferred");
         var legacy = UpdateService.Parse(Release("Draftly-99.0.0-Setup.exe", "Draftly-99.0.0-win-x64.zip"));
-        Assert(legacy.Setup != null && legacy.Zip != null, "old-name downloads weren't recognised");
+        Assert(legacy.Setup != null && legacy.Zip != null, "old-name downloads weren't recognized");
 
         // An unzipped copy still called Draftly.exe keeps its name (so shortcuts and the launcher still work).
         var folder = Path.Combine(_testDir, "renamed");

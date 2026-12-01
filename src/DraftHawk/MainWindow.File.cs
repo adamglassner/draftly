@@ -164,7 +164,7 @@ public partial class MainWindow
 
     private void Save_Click(object sender, RoutedEventArgs e) => Save();
 
-    /// <summary>Returns false if the user cancelled or saving failed.</summary>
+    /// <summary>Returns false if the user canceled or saving failed.</summary>
     private bool Save()
     {
         if (_path == null) return SaveAs(_format);
@@ -174,7 +174,7 @@ public partial class MainWindow
             return false;
         if (_format == DocFormat.Md && !_tab.MarkdownSource && MarkdownService.WouldLoseFormatting(Editor.Document) &&
             !MessageDialog.Ask(this, "Save as Markdown",
-                $"\"{Path.GetFileName(_path)}\" is a Markdown file. Markdown can't store pictures, colours, fonts or centred text, so they'll be left out.\n\nSave as Markdown anyway?\n\nTo keep everything, choose No and use Save as › Rich Text document."))
+                $"\"{Path.GetFileName(_path)}\" is a Markdown file. Markdown can't store pictures, colors, fonts or centered text, so they'll be left out.\n\nSave as Markdown anyway?\n\nTo keep everything, choose No and use Save as › Rich Text document."))
             return false;
         return WriteTo(_path, _format, _encoding);
     }
@@ -221,7 +221,7 @@ public partial class MainWindow
 
         if (fmt != DocFormat.Md && _tab.MarkdownSource) ToggleMarkdownSource();   // save the formatted document, not its source text
         if (fmt == DocFormat.Md && !_tab.MarkdownSource && MarkdownService.WouldLoseFormatting(Editor.Document) &&
-            !MessageDialog.Ask(this, "Save as Markdown", "Markdown can't store pictures, colours, fonts or centred text. They'll be left out of the saved file.\n\nContinue?"))
+            !MessageDialog.Ask(this, "Save as Markdown", "Markdown can't store pictures, colors, fonts or centered text. They'll be left out of the saved file.\n\nContinue?"))
             return false;
 
         if (fmt == DocFormat.Txt && DocumentHasFormatting() &&
@@ -275,7 +275,7 @@ public partial class MainWindow
         return false;
     }
 
-    /// <summary>Asks to save unsaved changes. Returns false if the user cancelled.</summary>
+    /// <summary>Asks to save unsaved changes. Returns false if the user canceled.</summary>
     private bool ConfirmDiscard()
     {
         if (!_dirty) return true;

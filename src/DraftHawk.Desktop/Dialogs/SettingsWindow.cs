@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -97,6 +98,11 @@ public sealed class SettingsWindow : Window
                 v => { S.Theme = v; SettingsService.Commit(); }),
             Check("Dark page in dark mode (documents still save and print black on white)", S.DarkPageInDarkMode,
                 v => { S.DarkPageInDarkMode = v; SettingsService.Commit(); }),
+            Sub("Accent color"),
+            AccentPicker(),
+            Note(S.Accent == Services.Theme.DefaultAccent
+                ? $"Default uses each interface's own color: purple in Hawkline, Indigo in Ribbon and Classic (now {Services.Theme.ResolveAccent(S.Accent, S.Interface).Name})."
+                : $"{Services.Theme.ResolveAccent(S.Accent, S.Interface).Name} is used in every interface, including Hawkline."),
             Sub("Interface"),
             Radios("ui", new[]
             {
@@ -205,11 +211,58 @@ public sealed class SettingsWindow : Window
                 Note("A simple word processor by Bytehawk Studio."),
                 notes,
                 Sub("Open-source software"),
-                Note("Avalonia UI — MIT licence, © The Avalonia Project."),
-                Note("AvRichTextBox — MIT licence, © Simplecto (included with changes by Bytehawk Studio)."),
-                Note("Lucide icons — ISC licence, © Lucide Contributors."),
-                Note("Inter typeface — SIL Open Font Licence."),
+                Note("Avalonia UI — MIT license, © The Avalonia Project."),
+                Note("AvRichTextBox — MIT license, © Simplecto (included with changes by Bytehawk Studio)."),
+                Note("Lucide icons — ISC license, © Lucide Contributors."),
+                Note("Inter typeface — SIL Open Font License."),
             },
         };
+    }
+
+    /// <summary>Round swatches: Default (half Indigo, half Hawkline purple) and each accent color.</summary>
+    private Control AccentPicker()
+    {
+        var panel = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
+        bool dark = Services.Theme.IsDark;
+        Color Pick(string name) { var a = Services.Theme.Accents.First(x => x.Name == name); return dark ? a.Dark : a.Light; }
+        var choices = new List<(string Name, IBrush Fill, string Tip)>
+        {
+            (Services.Theme.DefaultAccent, new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Pick("Indigo"), 0), new GradientStop(Pick("Indigo"), 0.5),
+                    new GradientStop(Pick("Purple"), 0.5), new GradientStop(Pick("Purple"), 1),
+                },
+            }, "Default: purple in Hawkline, Indigo in Ribbon and Classic"),
+        };
+        foreach (var a in Services.Theme.Accents) choices.Add((a.Name, new SolidColorBrush(dark ? a.Dark : a.Light), a.Name));
+        foreach (var (name, fill, tip) in choices)
+        {
+            bool selected = S.Accent == name || (name == Services.Theme.DefaultAccent && string.IsNullOrEmpty(S.Accent));
+            var b = new Button
+            {
+                Width = 34, Height = 34, Padding = new Thickness(0), Margin = new Thickness(0, 0, 10, 10),
+                CornerRadius = new CornerRadius(17), Background = fill,
+                BorderThickness = new Thickness(selected ? 3 : 1),
+                HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                Tag = name,
+                Classes = { "swatch" },
+            };
+            MainWindow.Res(b, Button.BorderBrushProperty, selected ? "Text" : "ControlBorder");
+            if (selected)
+            {
+                var check = new Icon("Check", 16) { StrokeWidth = 3 };
+                TextElement.SetForeground(check, dark ? Brushes.Black : Brushes.White);
+                b.Content = check;
+            }
+            ToolTip.SetTip(b, tip);
+            b.Click += (_, _) => { S.Accent = name; SettingsService.Commit(); Show(Page.Appearance); };
+            panel.Children.Add(b);
+        }
+        return panel;
     }
 }

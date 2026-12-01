@@ -12,7 +12,7 @@ namespace DraftHawk.Services;
 /// <summary>
 /// Markdown (.md) support, like Windows 11 Notepad: headings, bold, italic, strikethrough, links,
 /// bullet and numbered lists, quotes, code, horizontal lines and tables. Reading uses Markdig
-/// (MIT licence); writing is DraftHawk's own. Things Markdown can't store (colours, fonts, sizes,
+/// (MIT license); writing is DraftHawk's own. Things Markdown can't store (colors, fonts, sizes,
 /// alignment, pictures) are dropped when saving, and DraftHawk warns first.
 /// </summary>
 public static class MarkdownService

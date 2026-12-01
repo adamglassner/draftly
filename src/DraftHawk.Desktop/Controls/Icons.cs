@@ -6,8 +6,8 @@ using Avalonia.Media;
 namespace DraftHawk.Desktop.Controls;
 
 /// <summary>
-/// A line icon drawn in the text colour around it (so it follows light/dark mode, hover and disabled states).
-/// The shapes are Lucide icons (ISC licence, https://lucide.dev), on a 24×24 grid with 2-pixel strokes.
+/// A line icon drawn in the text color around it (so it follows light/dark mode, hover and disabled states).
+/// The shapes are Lucide icons (ISC license, https://lucide.dev), on a 24×24 grid with 2-pixel strokes.
 /// </summary>
 public sealed class Icon : Control
 {

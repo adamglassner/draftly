@@ -201,7 +201,7 @@ public partial class MainWindow
         Editor.Focus();
     }
 
-    // ================================================================== colours
+    // ================================================================== colors
 
     private static readonly Color[] TextPalette = BuildTextPalette();
 
@@ -230,7 +230,7 @@ public partial class MainWindow
     private void ApplyTextColor(Color? c)
     {
         if (c.HasValue) Editor.Selection.ApplyPropertyValue(TextElement.ForegroundProperty, new SolidColorBrush(c.Value));
-        else MakeSelectionAutomaticColour();
+        else MakeSelectionAutomaticColor();
         Editor.Focus();
     }
 
@@ -247,8 +247,8 @@ public partial class MainWindow
         Editor.Focus();
     }
 
-    /// <summary>"Automatic" colour: remove explicit colours so text follows the theme (and saves as black).</summary>
-    private void MakeSelectionAutomaticColour()
+    /// <summary>"Automatic" color: remove explicit colors so text follows the theme (and saves as black).</summary>
+    private void MakeSelectionAutomaticColor()
     {
         var sel = Editor.Selection;
         if (sel.IsEmpty) return;
@@ -279,7 +279,7 @@ public partial class MainWindow
         }, allowCustom: true);
 
     private void HighlightDrop_Click(object sender, RoutedEventArgs e) =>
-        ShowPalette((FrameworkElement)sender, HighlightPalette, "No colour", 8, c =>
+        ShowPalette((FrameworkElement)sender, HighlightPalette, "No color", 8, c =>
         {
             _highlightColor = c;
             var fill = c.HasValue ? new SolidColorBrush(c.Value) : Brushes.Transparent;
@@ -323,7 +323,7 @@ public partial class MainWindow
             var row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
             var go = new Button { Content = "Use", MinWidth = 56, Margin = new Thickness(6, 0, 0, 0) };
             DockPanel.SetDock(go, Dock.Right);
-            var hex = new TextBox { Text = "#", ToolTip = "Custom colour, e.g. #1E90FF" };
+            var hex = new TextBox { Text = "#", ToolTip = "Custom color, e.g. #1E90FF" };
             void Apply()
             {
                 try

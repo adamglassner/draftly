@@ -51,7 +51,7 @@ public sealed class PrintWindow : Window
     private bool _loading = true;
     private Printing.Printers _printers = new(new(), null, null);
 
-    /// <summary>What happened, for the main window's info bar ("Sent 3 pages to …"). Null if cancelled.</summary>
+    /// <summary>What happened, for the main window's info bar ("Sent 3 pages to …"). Null if canceled.</summary>
     public string? Result { get; private set; }
     public int PageCount => _pages.Count;
     public int CurrentPage => _page;

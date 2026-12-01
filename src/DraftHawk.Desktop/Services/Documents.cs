@@ -85,7 +85,7 @@ public static class Documents
     public static void Save(RichTextBox box, string path, DocFormat format)
     {
         var tmp = path + ".drafthawk-saving";
-        // Saved with the document's real colours (black text), whatever the page looks like on screen.
+        // Saved with the document's real colors (black text), whatever the page looks like on screen.
         box.WithPaperColors(() =>
         {
             switch (format)

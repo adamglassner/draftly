@@ -7,7 +7,7 @@ using Microsoft.Win32;
 namespace DraftHawk.Services;
 
 /// <summary>
-/// Builds the colour palette in code and swaps it into Application.Resources.
+/// Builds the color palette in code and swaps it into Application.Resources.
 /// Every control uses DynamicResource, so switching is instant.
 /// </summary>
 public static class ThemeManager
@@ -23,7 +23,19 @@ public static class ThemeManager
         ("Rose",     C("#B5245E"), C("#F07AA6")),
         ("Amber",    C("#A35A00"), C("#FFB55C")),
         ("Graphite", C("#4A5568"), C("#A9B4C6")),
+        ("Purple",   C("#5B3FD9"), C("#9C85FF")),   // Hawkline's own purple
     };
+
+    /// <summary>The accent setting that means "each interface's own": Indigo for Ribbon and Classic, purple for Hawkline.</summary>
+    public const string DefaultAccent = "Default";
+
+    /// <summary>The accent a setting stands for in an interface (resolving "Default").</summary>
+    public static (string Name, Color Light, Color Dark) ResolveAccent(string? name, InterfaceStyle ui)
+    {
+        if (string.IsNullOrEmpty(name) || name == DefaultAccent) name = ui == InterfaceStyle.Hawkline ? "Purple" : "Indigo";
+        var a = Accents.FirstOrDefault(x => x.Name == name);
+        return a.Name == null ? Accents[0] : a;
+    }
 
     public static event Action ThemeChanged;
 
@@ -50,8 +62,8 @@ public static class ThemeManager
             _ => SystemUsesDark(),
         };
 
-        var accent = Accents.FirstOrDefault(a => a.Name == s.Accent);
-        if (accent.Name == null) accent = Accents[0];
+        // The accent you choose applies in every interface; "Default" gives Hawkline its purple and the others Indigo.
+        var accent = ResolveAccent(s.Accent, s.Interface);
         var acc = IsDark ? accent.Dark : accent.Light;
 
         var d = new ResourceDictionary();
@@ -149,7 +161,6 @@ public static class ThemeManager
                 B("Text", C("#1A1730")); B("TextSecondary", C("#5E5A73"));
                 B("ControlBorder", C("#E3E0EC")); B("InputBorder", C("#D9D5E6")); B("CardBg", C("#FFFFFF"));
                 B("RulerBg", C("#F4F3F8")); B("RulerMargin", C("#E8E5F0"));
-                acc = C("#5B3FD9");
             }
             else
             {
@@ -160,7 +171,6 @@ public static class ThemeManager
                 B("ControlBorder", C("#2D2A40")); B("InputBg", C("#15131F")); B("InputBorder", C("#3A3652")); B("CardBg", C("#1A1828"));
                 B("ButtonBg", C("#232033")); B("ButtonHoverBg", C("#2B2840")); B("MenuBg", C("#1A1828")); B("MenuHover", C("#2A2742"));
                 B("RulerBg", C("#110F1C")); B("RulerMargin", C("#1A1828"));
-                acc = C("#9C85FF");
             }
         }
 
@@ -211,7 +221,7 @@ public static class ThemeManager
         }
     }
 
-    /// <summary>Call from each window so it picks up the title bar colour once it has a handle.</summary>
+    /// <summary>Call from each window so it picks up the title bar color once it has a handle.</summary>
     public static void Attach(Window w)
     {
         w.SourceInitialized += (_, _) => ApplyTitleBar(w);

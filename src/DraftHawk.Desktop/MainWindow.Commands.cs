@@ -93,8 +93,8 @@ public partial class MainWindow
         UpdateStatus();
         if (losesFormatting)
             ShowInfo(format == DocFormat.Txt
-                ? "Saved as plain text: fonts, colours and pictures aren't kept in .txt files."
-                : "Saved as Markdown: colours, fonts and alignment aren't kept in .md files.");
+                ? "Saved as plain text: fonts, colors and pictures aren't kept in .txt files."
+                : "Saved as Markdown: colors, fonts and alignment aren't kept in .md files.");
         return true;
     }
 
@@ -282,7 +282,7 @@ public partial class MainWindow
     {
         if (S.Interface == style) return;
         S.Interface = style;
-        SettingsService.Commit();   // re-applies the theme (Hawkline has its own colours) and rebuilds the chrome
+        SettingsService.Commit();   // re-applies the theme (Hawkline has its own colors) and rebuilds the chrome
     }
 
     private void SetTheme(ThemeMode mode)
@@ -443,11 +443,11 @@ public partial class MainWindow
         Color.Parse("#FFC000"), Color.Parse("#FF8080"), Color.Parse("#B4C7E7"), Color.Parse("#D9D9D9"),
     };
 
-    /// <summary>A colour button with its palette: text colour or highlight.</summary>
+    /// <summary>A color button with its palette: text color or highlight.</summary>
     private Button ColorButton(bool highlight)
     {
         var b = new Button { Classes = { "flat", "tool" }, Content = new Icon(highlight ? "Highlight" : "TextColor", 16), Width = 40 };
-        ToolTip.SetTip(b, highlight ? "Highlight colour" : "Text colour");
+        ToolTip.SetTip(b, highlight ? "Highlight color" : "Text color");
         var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
         var grid = new WrapPanel { Width = 8 * 26, Margin = new Thickness(4) };
         foreach (var c in highlight ? HighlightColors : TextColors)

@@ -2,6 +2,18 @@
 
 All notable changes to Draftly. Newest first.
 
+## 5.3.0 - 2026-12-01 — accent colors in Hawkline
+
+### Fixed
+- **The accent color now changes Hawkline too.** Hawkline always used its own purple, whatever you picked in Settings › Appearance › Accent color.
+
+### Added
+- A **Default** accent (the first swatch): purple in Hawkline and Indigo in Ribbon and Classic, which is how DraftHawk looked before. If you never chose an accent, you're on Default, so nothing changes until you pick one.
+- Hawkline's **Purple** as an accent you can choose in any interface.
+
+### Changed
+- DraftHawk now uses American spelling throughout ("color", "gray", "canceled", "license").
+
 ## 5.2.0 - 2026-12-01 — the Mac menu bar
 
 ### Changed
@@ -26,7 +38,7 @@ Nothing changes in the Windows app in this release; it already prints (File › 
 ## 5.0.0 - 2026-12-01 — the Hawkline version
 
 ### Added
-- **DraftHawk for macOS and Linux.** The same app, with the same three interfaces, colours and settings, now runs on Macs (Apple Silicon and Intel) and on Linux. The downloads are in the same release as the Windows version, and all three share one version number from now on. See CHANGELOG-desktop.md for what's in the Mac and Linux version.
+- **DraftHawk for macOS and Linux.** The same app, with the same three interfaces, colors and settings, now runs on Macs (Apple Silicon and Intel) and on Linux. The downloads are in the same release as the Windows version, and all three share one version number from now on. See CHANGELOG-desktop.md for what's in the Mac and Linux version.
 
 ### Changed
 - **Hawkline is now the default interface** for new installs. If you already use DraftHawk, your choice of Ribbon, Classic or Hawkline stays as it is; you can switch any time in Settings › Appearance or View › Interface.
@@ -35,7 +47,7 @@ Nothing changes in the Windows app in this release; it already prints (File › 
 ## 1.5.1 - 2026-11-29
 
 ### Fixed
-- Hawkline: the … menu and its File, Edit, View, Insert, Format and Help submenus used Windows' plain light menus with the app's text colours, which made them hard to read, especially in dark mode. They now use DraftHawk's own menu style, the same as everywhere else.
+- Hawkline: the … menu and its File, Edit, View, Insert, Format and Help submenus used Windows' plain light menus with the app's text colors, which made them hard to read, especially in dark mode. They now use DraftHawk's own menu style, the same as everywhere else.
 - Updating from Draftly 1.3 with the setup: if a virus scanner briefly held the old Draftly.exe, it could be left behind. The setup now keeps trying for a few seconds.
 
 ## 1.5.0 - 2026-11-29
@@ -44,8 +56,8 @@ Nothing changes in the Windows app in this release; it already prints (File › 
 - **Hawkline interface**, the Bytehawk Studio look shared by NoteHawk, GuardHawk and the other Hawk apps. It's a third choice next to Ribbon and Classic menus, with the same features in a different layout:
   - **Sidebar:** a dark sidebar with New document, Open, Find, your open documents (an amber dot marks unsaved changes) and recent files, plus Light/Dark mode and Settings.
   - **Header:** the document's name with its type and an "Unsaved changes" badge, plus Undo, Redo, Print and Save.
-  - **Toolbar:** one toolbar with the everyday formatting (style, font, size, bold, italic, underline, strikethrough, text colour, highlight, bullets, numbering, alignment, link and picture). The … button has every other command, as the File, Edit, View, Insert, Format and Help menus.
-  - **Colours:** Hawkline's own navy, lavender and purple colours, in light and dark.
+  - **Toolbar:** one toolbar with the everyday formatting (style, font, size, bold, italic, underline, strikethrough, text color, highlight, bullets, numbering, alignment, link and picture). The … button has every other command, as the File, Edit, View, Insert, Format and Help menus.
+  - **Colors:** Hawkline's own navy, lavender and purple colors, in light and dark.
 - **Switching interfaces:** Settings › Appearance › Interface, the ribbon's View tab (Hawkline button), or View › Interface in the Classic menus and the Hawkline … menu.
 - A self-test for the Hawkline interface.
 
@@ -96,7 +108,7 @@ The features Windows 11 Notepad added, plus line numbers and default-app setup.
 - **Headings and styles:** Title, Heading 1–3, Quote and Code, from the new Styles button, the right-click menu or Format › Style. Shortcuts are Ctrl+Alt+1/2/3, Ctrl+Alt+T for Title and Ctrl+Alt+0 for normal text. Pressing Enter after a heading goes back to normal text. Styles are saved as ordinary formatting, so they look right in WordPad and Word too.
 - **Markdown shortcuts while typing:** at the start of a line, type `#`, `##` or `###` for a heading, `-` or `*` for bullets, `1.` for numbering or `>` for a quote, then a space. You can turn this off in Settings.
 - **Links:** insert or edit a link with Ctrl+K, Insert › Link or the right-click menu, and open one with Ctrl+click. The status bar shows where the link at the cursor goes. Links are saved in RTF.
-- **Markdown files (.md):** headings, bold, italic, strikethrough, lists, quotes, code, links and tables open formatted. Switch to the source text and back with Ctrl+Shift+M or the status bar, and save back as Markdown. You're warned before anything Markdown can't store (pictures, colours, centred text) would be left out.
+- **Markdown files (.md):** headings, bold, italic, strikethrough, lists, quotes, code, links and tables open formatted. Switch to the source text and back with Ctrl+Shift+M or the status bar, and save back as Markdown. You're warned before anything Markdown can't store (pictures, colors, centered text) would be left out.
 - **Table editing:** insert rows above or below, insert columns left or right, and delete rows, columns or the whole table, from the right-click menu or Insert › Table.
 - **Line numbers** in the page's margin (View tab, View menu, Settings, or Ctrl+Alt+L). They're shown on screen only and aren't printed.
 - **Default app:** Settings › Files and saving shows whether .rtf, .txt and .md files open in Draftly, and a "Make Draftly the default…" button. It adds Draftly to "Open with" and opens Windows Settings, where one click confirms it (Windows doesn't let apps make themselves the default). Draftly also offers this once in its info bar.
@@ -134,8 +146,8 @@ First release.
 
 - WordPad-style layout with a modern Windows 11 look: ribbon with Clipboard, Font, Paragraph, Insert and Editing groups, the page in the middle and a status bar with word count, page/line and a zoom slider.
 - Rich Text (.rtf) as the native format, plus plain text (UTF-8, UTF-8 with BOM, ANSI, UTF-16). Word (.docx) files open through Microsoft's Open XML SDK and are never overwritten.
-- Light, Dark and Follow System themes, including a dark page in Dark mode, seven accent colours, and the choice remembered.
-- Fonts, sizes, bold/italic/underline/strikethrough, subscript/superscript, text colour, highlight, bullets and numbering, alignment, line spacing, indents (also draggable on the ruler) and a Paragraph dialog.
+- Light, Dark and Follow System themes, including a dark page in Dark mode, seven accent colors, and the choice remembered.
+- Fonts, sizes, bold/italic/underline/strikethrough, subscript/superscript, text color, highlight, bullets and numbering, alignment, line spacing, indents (also draggable on the ruler) and a Paragraph dialog.
 - Insert pictures, date and time, tables, symbols, lines, page breaks and text from another file.
 - Find and Replace, Undo and Redo, Print, Print Preview and Page Setup.
 - Asks to save before closing or opening another document, plus auto-recovery after a crash and crash-safe saving.

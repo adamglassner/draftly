@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -126,7 +127,7 @@ public partial class MainWindow
             await Settle();
             box.SelectRange(7, 2);
             Expect("font size", box.GetRunFormat(Inline.FontSizeProperty) is double px && Math.Abs(px - 24) < 0.01, $"size {box.GetRunFormat(Inline.FontSizeProperty)}");
-            Expect("text colour", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush b && b.Color == Color.Parse("#ED1C24"));
+            Expect("text color", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush b && b.Color == Color.Parse("#ED1C24"));
             UpdateFormattingUi();
             Expect("size box shows 18", _sizeBoxes.All(s => s.Text == "18"), string.Join(",", _sizeBoxes.Select(s => s.Text)));
             await Task.Delay(100);
@@ -259,7 +260,7 @@ public partial class MainWindow
             var box = _tab.Box;
             box.InsertTextAtCaret("Welcome to DraftHawk");
             box.InsertParagraphBreak();
-            box.InsertTextAtCaret("A simple word processor for macOS, Linux and Windows. Write letters, notes and reports with fonts, colours, lists and pictures, then save them as Rich Text, plain text or Markdown.");
+            box.InsertTextAtCaret("A simple word processor for macOS, Linux and Windows. Write letters, notes and reports with fonts, colors, lists and pictures, then save them as Rich Text, plain text or Markdown.");
             box.InsertParagraphBreak();
             box.InsertTextAtCaret("Three interfaces");
             box.InsertParagraphBreak();
@@ -277,7 +278,7 @@ public partial class MainWindow
             box.SelectRange(l1, text.IndexOf("Hawkline, the", StringComparison.Ordinal) + 3 - l1); ToggleList("bullet");
             int w = text.IndexOf("simple", StringComparison.Ordinal);
             box.SelectRange(w, 6); Bold();
-            int c = text.IndexOf("colours", StringComparison.Ordinal);
+            int c = text.IndexOf("colors", StringComparison.Ordinal);
             box.SelectRange(c, 7); SetTextColor(Color.Parse("#3F48CC"));
             box.SelectRange(0, 0);
             SaveTo(_tab, sample, DocFormat.Rtf);
@@ -322,6 +323,42 @@ public partial class MainWindow
             await Settle(400);
             Shot("ribbon-view-tab");
             _ribbonTab = "Home"; SettingsService.Commit();
+        });
+
+        await Step("accent colors", async () =>
+        {
+            Color Res() => (Color)Application.Current!.Resources["AccentColor"]!;
+            Color Want(string n) { var a = Services.Theme.Accents.First(x => x.Name == n); return Services.Theme.IsDark ? a.Dark : a.Light; }
+            var was = (S.Interface, S.Accent);
+            S.Accent = Services.Theme.DefaultAccent;
+            S.Interface = InterfaceStyle.Hawkline; SettingsService.Commit(); await Settle();
+            Expect("Default accent: Hawkline purple", Res() == Want("Purple"), $"{Res()}");
+            S.Interface = InterfaceStyle.Ribbon; SettingsService.Commit(); await Settle();
+            Expect("Default accent: Indigo in the ribbon", Res() == Want("Indigo"), $"{Res()}");
+            foreach (var ui in new[] { InterfaceStyle.Hawkline, InterfaceStyle.Ribbon, InterfaceStyle.Classic })
+                foreach (var name in new[] { "Teal", "Rose" })
+                {
+                    S.Interface = ui; S.Accent = name; SettingsService.Commit(); await Settle(50);
+                    Expect($"{name} accent in {ui}", Res() == Want(name), $"{Res()}");
+                }
+            S.Interface = InterfaceStyle.Hawkline; S.Accent = "Teal"; SettingsService.Commit(); await Settle();
+            Shot("hawkline-teal");
+            var win = new Dialogs.SettingsWindow();
+            win.Show(this);
+            await Settle(300);
+            var swatches = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(win).OfType<Button>().Where(b => b.Classes.Contains("swatch")).ToList();
+            Expect("Settings shows the accent swatches", swatches.Count == Services.Theme.Accents.Length + 1, $"{swatches.Count}");
+            swatches.FirstOrDefault(b => b.Tag as string == "Forest")?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Settle(200);
+            Expect("choosing a swatch sets the accent", S.Accent == "Forest" && Res() == Want("Forest"), S.Accent);
+            if (App.SelfTestShots != null)
+            {
+                using var rtb = new RenderTargetBitmap(new PixelSize((int)win.Bounds.Width, (int)win.Bounds.Height));
+                rtb.Render(win);
+                rtb.Save(System.IO.Path.Combine(App.SelfTestShots, "settings-accent.png"));
+            }
+            win.Close();
+            (S.Interface, S.Accent) = was; SettingsService.Commit(); await Settle();
         });
 
         await Step("mac menu bar", async () =>
@@ -393,11 +430,11 @@ public partial class MainWindow
             Expect("text on a light highlight stays dark", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t2 && t2.Color == Colors.Black,
                 $"{box.GetRunFormat(Inline.ForegroundProperty)}");
             box.SelectRange(14, 1);
-            Expect("coloured text keeps its colour", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t3 && t3.Color == Color.Parse("#ED1C24"));
+            Expect("colored text keeps its color", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t3 && t3.Color == Color.Parse("#ED1C24"));
             box.SelectRange(0, 0);
             Shot("dark-page");
 
-            // Saved files have black text, not the light grey shown on screen.
+            // Saved files have black text, not the light gray shown on screen.
             var rtf = System.IO.Path.Combine(dir, "dark.rtf");
             Documents.Save(box, rtf, DocFormat.Rtf);
             var saved = File.ReadAllText(rtf);
@@ -406,7 +443,7 @@ public partial class MainWindow
             box.SelectRange(0, 5);
             Expect("text is light again after saving", box.GetRunFormat(Inline.ForegroundProperty) is ISolidColorBrush t4
                 && t4.Color == AvRichTextBox.PaperSurface.DarkPageText);
-            // Printing uses the real colours.
+            // Printing uses the real colors.
             var pages = Printing.Paginate(box.FlowDocument, PageLayout.FromSettings(S));
             using (var bmp = Printing.RenderPage(pages, 0, PageLayout.FromSettings(S), 96))
                 Expect("printed page is white", bmp.PixelSize.Width > 0);

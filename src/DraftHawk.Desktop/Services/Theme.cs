@@ -6,7 +6,7 @@ using Avalonia.Themes.Fluent;
 namespace DraftHawk.Desktop.Services;
 
 /// <summary>
-/// DraftHawk's colours, the same palette as the Windows app: light and dark, plus Hawkline's navy, lavender and
+/// DraftHawk's colors, the same palette as the Windows app: light and dark, plus Hawkline's navy, lavender and
 /// purple. Everything in the window uses these through DynamicResource, so switching theme is instant.
 /// </summary>
 public static class Theme
@@ -17,6 +17,29 @@ public static class Theme
     public static bool IsDarkPage { get; private set; }
 
     private static Color C(string hex) => Color.Parse(hex);
+
+    /// <summary>The accent colors you can choose: the same list as the Windows app.</summary>
+    public static readonly (string Name, Color Light, Color Dark)[] Accents =
+    {
+        ("Indigo",   C("#4F5BD5"), C("#8C96F7")),
+        ("Ocean",    C("#0B6FB8"), C("#5EB3F0")),
+        ("Teal",     C("#0E7C7E"), C("#4CC7C9")),
+        ("Forest",   C("#2E7D32"), C("#7CCB80")),
+        ("Rose",     C("#B5245E"), C("#F07AA6")),
+        ("Amber",    C("#A35A00"), C("#FFB55C")),
+        ("Graphite", C("#4A5568"), C("#A9B4C6")),
+        ("Purple",   C("#5B3FD9"), C("#9C85FF")),   // Hawkline's own purple
+    };
+
+    /// <summary>The accent setting that means "each interface's own": Indigo for Ribbon and Classic, purple for Hawkline.</summary>
+    public const string DefaultAccent = "Default";
+
+    public static (string Name, Color Light, Color Dark) ResolveAccent(string? name, InterfaceStyle ui)
+    {
+        if (string.IsNullOrEmpty(name) || name == DefaultAccent) name = ui == InterfaceStyle.Hawkline ? "Purple" : "Indigo";
+        var a = Accents.FirstOrDefault(x => x.Name == name);
+        return a.Name == null ? Accents[0] : a;
+    }
 
     public static bool SystemUsesDark() =>
         Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
@@ -63,7 +86,9 @@ public static class Theme
             B("HawkAmber", C("#F5B95A")); B("HawkWarmBg", C("#3A2C14")); B("HawkWarmText", C("#F5B95A"));
         }
 
-        Color acc = IsDark ? C("#8C96F7") : C("#4F5BD5");   // Indigo, DraftHawk's default accent
+        // The accent you choose applies in every interface; "Default" gives Hawkline its purple and the others Indigo.
+        var accent = ResolveAccent(s.Accent, s.Interface);
+        Color acc = IsDark ? accent.Dark : accent.Light;
         if (IsHawkline)
         {
             if (!IsDark)
@@ -72,7 +97,6 @@ public static class Theme
                 B("StatusBg", C("#FFFFFF")); B("RibbonBg", C("#FFFFFF")); B("RibbonBorder", C("#E3E0EC")); B("Divider", C("#E3E0EC"));
                 B("Text", C("#1A1730")); B("TextSecondary", C("#5E5A73")); B("ControlBorder", C("#E3E0EC"));
                 B("InputBorder", C("#D9D5E6")); B("CardBg", C("#FFFFFF"));
-                acc = C("#5B3FD9");
             }
             else
             {
@@ -81,7 +105,6 @@ public static class Theme
                 B("Text", C("#E9E7F2")); B("TextSecondary", C("#A29DB8")); B("ControlBorder", C("#2D2A40"));
                 B("InputBg", C("#15131F")); B("InputBorder", C("#3A3652")); B("CardBg", C("#1A1828"));
                 B("ButtonBg", C("#232033")); B("ButtonHoverBg", C("#2B2840")); B("MenuBg", C("#1A1828")); B("MenuHover", C("#2A2742"));
-                acc = C("#9C85FF");
             }
         }
 

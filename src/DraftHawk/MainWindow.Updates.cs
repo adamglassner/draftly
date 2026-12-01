@@ -132,7 +132,7 @@ public partial class MainWindow
         {
             _updating = false;
             _skipClosePrompts = false;
-            ShowInfo("The update was cancelled.");
+            ShowInfo("The update was canceled.");
         }
         catch (Exception ex)
         {

@@ -39,7 +39,7 @@ public sealed class PasteSpecialDialog : DialogBase
         {
             hint.Text = (list.SelectedItem as ListBoxItem)?.Tag switch
             {
-                PasteKind.Formatted => "Keeps fonts, colours and paragraph formatting.",
+                PasteKind.Formatted => "Keeps fonts, colors and paragraph formatting.",
                 PasteKind.PlainText => "Inserts text only and matches the formatting where you paste it.",
                 PasteKind.Picture => "Inserts the clipboard image as a picture.",
                 _ => "",

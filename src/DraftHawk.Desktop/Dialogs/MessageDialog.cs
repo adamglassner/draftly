@@ -10,7 +10,7 @@ namespace DraftHawk.Desktop.Dialogs;
 
 public enum MessageKind { Info, Warning, Error, Question }
 
-/// <summary>DraftHawk's message boxes, drawn in the app's own colours so they match light, dark and Hawkline.</summary>
+/// <summary>DraftHawk's message boxes, drawn in the app's own colors so they match light, dark and Hawkline.</summary>
 public sealed class MessageDialog : Window
 {
     /// <summary>The self-test answers dialogs itself: given the message, returns the button index.</summary>
@@ -73,7 +73,7 @@ public sealed class MessageDialog : Window
     public static Task<int> Ask(Window owner, string title, string text, string[] buttons, int defaultIndex, int cancelIndex) =>
         Run(owner, title, text, MessageKind.Question, buttons, defaultIndex, cancelIndex);
 
-    /// <summary>Choose one of several lines (the date and time formats). Null if cancelled.</summary>
+    /// <summary>Choose one of several lines (the date and time formats). Null if canceled.</summary>
     public static async Task<int?> Pick(Window owner, string title, string text, string[] choices)
     {
         var list = new ListBox { ItemsSource = choices, SelectedIndex = 0, MaxHeight = 300, MinWidth = 320 };
